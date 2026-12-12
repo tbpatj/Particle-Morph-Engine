@@ -29,6 +29,8 @@ export const getVertexShader = (options: DefaultedWrapperOptions) => {
   uniform float u_matrices[${maxGroups * 9}];
   uniform int group_actions[${maxGroups}];
   uniform float group_rads[${maxGroups}];
+  uniform float group_softness[${maxGroups}]; // -1 = use u_softness
+  uniform float u_softness;
   uniform float u_time;
   uniform float dpi;
 
@@ -42,6 +44,7 @@ export const getVertexShader = (options: DefaultedWrapperOptions) => {
 
   //fragment shader outputs
   out vec4 v_color;
+  out float v_softness;
 
   highp float random(vec2 co) {
     highp float a = 12.9898;
@@ -212,6 +215,8 @@ export const getVertexShader = (options: DefaultedWrapperOptions) => {
       }
     } else {
       new_pos.y = new_pos.y + scroll.y * radius;
+      //particles without a group ease back to their base color
+      new_color = new_color + (dest_color - new_color) / 30.0;
     }
 // ---------------------- LIFETIME ----------------------
     if(new_lifetime > 0.999){
@@ -233,6 +238,12 @@ export const getVertexShader = (options: DefaultedWrapperOptions) => {
 // --------------- OUTPUTS ---------------
     gl_Position = vec4(clipSpace*vec2(1,-1), 0, 1) + vec4(vert_pos.x,vert_pos.y,0,0);
     v_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
+    float softness = u_softness;
+    if(dest.z >= 0.0){
+      float g_soft = group_softness[int(dest.z)];
+      if(g_soft >= 0.0) softness = g_soft;
+    }
+    v_softness = softness;
     //make sure to not return a negative here or else it breaks on some devices
     gl_PointSize = max(new_rad,0.0) * dpi;
 

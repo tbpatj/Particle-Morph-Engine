@@ -65,6 +65,25 @@ export interface OptionalWrapperOptions {
     lifetimeOffsetRng?: number;
     /** max amount of groups that can be used I have to allocate uniform space for this thats why it's fixed */
     maxGroups?: number;
+    /**
+     * the base color of particles that are not part of a group (any CSS color).
+     * Pass a list (e.g. ["#ffd1dc", "#c9e4ff"]) to give each particle a random
+     * color along the gradient the list forms. Defaults to "#000000".
+     * Change it while running with particles.setParticleColor()
+     */
+    particleColor?: string | string[];
+    /**
+     * 0-1, randomly lighten/darken each particle's base color by up to this
+     * amount for a subtle range of shades. Defaults to 0
+     */
+    particleColorVariance?: number;
+    /** 0-1, opacity of particles that are not part of a group. Defaults to 0.9 */
+    particleOpacity?: number;
+    /**
+     * 0-1, how soft the particle edges are. 0 is a crisp circle, 1 fades all the
+     * way from the center to the edge. Can be changed while running. Defaults to 0
+     */
+    particleSoftness?: number;
     /** log internal debug messages to the console. Defaults to false */
     debug?: boolean;
     /**
@@ -82,7 +101,7 @@ export interface OptionalWrapperOptions {
     /** called when autoDegrade stops the loop because the device is too slow */
     onAutoDisable?: () => void;
 }
-export interface DefaultedWrapperOptions {
+export interface DefaultedWrapperOptions extends Pick<OptionalWrapperOptions, "particleColor" | "particleColorVariance" | "particleOpacity" | "particleSoftness"> {
     resolutionPercent: number;
     mapParticlesToClosestPoint: boolean;
     particleCount: number;
@@ -161,6 +180,15 @@ export interface DPIAndFPS {
     /** change the device pixel ratio the particles render at (no-op before init) */
     setDpi: (dpi: number) => void;
 }
+export interface ColorControl {
+    /**
+     * change the base color of the particles (one CSS color or a list forming a
+     * gradient range). Particles not in a group fade to it, group particles
+     * take it on when released. Uses the current particleColorVariance and
+     * particleOpacity options.
+     */
+    setParticleColor: (color: string | string[]) => void;
+}
 export interface WrapperControlFuncs {
     /**
      * start (or resume) the render loop. Calling it while the loop is already
@@ -197,4 +225,4 @@ export interface WrapperControlFuncs {
 export interface Util {
     loadImageURL(url: string): Promise<HTMLImageElement>;
 }
-export type ParticleGlobalController = ParticleController & GLRendering & CanvasReader & WrapperControlFuncs & ParticleGroupsList & ParticleOptions & Mouse & RenderLoop & DPIAndFPS & Util;
+export type ParticleGlobalController = ParticleController & GLRendering & CanvasReader & WrapperControlFuncs & ParticleGroupsList & ParticleOptions & Mouse & RenderLoop & DPIAndFPS & ColorControl & Util;

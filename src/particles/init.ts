@@ -11,6 +11,7 @@ import { inititalizeGLDependencies } from "../webgl/initialization/dependencies"
 import { cancelFrame, loop, requestFrame } from "./loop";
 import { cleanUpMouse, createMouse, initMouse } from "./mouse/mouse";
 import { resetFpsSampling, runtime } from "./state";
+import { colorState } from "./color";
 
 const hasDOM = () =>
   typeof window !== "undefined" && typeof document !== "undefined";
@@ -81,6 +82,7 @@ export const destroyParticles = () => {
   particles.mouse = createMouse();
   particles.options = { ...DEFAULT_OPTIONS };
   particles.fps = 0;
+  colorState.base = null;
 
   runtime.container = null;
   runtime.cursorOverClickable = false;

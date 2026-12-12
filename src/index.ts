@@ -8,6 +8,7 @@ import { startLoop, stopLoop } from "./particles/start";
 import { CanvasPointData } from "./canvasReader/canvasReading";
 import { loadImageURL } from "./utils/loadImage";
 import { setDpi } from "./dpiAndFps/init";
+import { setParticleColor } from "./particles/color";
 import { MouseCursor } from "./types/mouse";
 
 declare global {
@@ -38,6 +39,7 @@ const controller = {
   destroy: destroyParticles,
   isSupported: isSupported,
   setDpi: setDpi,
+  setParticleColor: setParticleColor,
   loadImageURL: loadImageURL,
   loop: () => console.error("Particles not initialized"),
   animFrameCBNum: 0,

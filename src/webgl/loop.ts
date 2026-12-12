@@ -38,6 +38,11 @@ export const webGLLoop = (
   );
   gl.uniform1f(uniforms.u_time.loc, performance.now());
   gl.uniform1f(uniforms.dpi.loc, dpi);
+  const softness = options.particleSoftness ?? 0;
+  gl.uniform1f(
+    uniforms.u_softness.loc,
+    softness < 0 ? 0 : softness > 1 ? 1 : softness
+  );
   gl.uniform2f(uniforms.scroll.loc, mouse.scrollDX, mouse.scrollDY / 7);
   const interactionType =
     options.mouseClickInteractionType === "push"

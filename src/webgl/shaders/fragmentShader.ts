@@ -24,11 +24,17 @@ export const getFragmentShader = (options: DefaultedWrapperOptions) => {
   // }
 
 
+  // 0 = crisp edge, 1 = fades from the center all the way to the edge
+  // (the group's softness, or the global one, picked in the vertex shader)
+  in float v_softness;
+
   void main() {
-    vec2 delta = gl_PointCoord - vec2(0.5,0.5);
-    float lenSqr = abs(dot(delta,delta));
-    float a = smoothstep(0.25,0.24,lenSqr);
-      outColor = v_color * a;
-    }
+    // 0 at the center of the point, 1 at its edge
+    float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
+    float inner = clamp(1.0 - v_softness, 0.0, 0.98);
+    float a = 1.0 - smoothstep(inner, 1.0, d);
+    // the blend func expects premultiplied alpha
+    outColor = vec4(v_color.rgb * v_color.a, v_color.a) * a;
+  }
     `;
 };

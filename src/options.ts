@@ -24,6 +24,10 @@ export const DEFAULT_USE_PARTICLE_QUEUE = true;
 export const DEFAULT_PARTICLE_SCROLL_TYPE = "scrollY";
 export const DEFAULT_LIFETIME_OFFSET_RNG = 10;
 export const DEFAULT_MAX_GROUPS = 10;
+export const DEFAULT_PARTICLE_COLOR = "#000000";
+export const DEFAULT_PARTICLE_COLOR_VARIANCE = 0;
+export const DEFAULT_PARTICLE_OPACITY = 0.9;
+export const DEFAULT_PARTICLE_SOFTNESS = 0;
 export const DEFAULT_DEBUG = false;
 export const DEFAULT_AUTO_DEGRADE = false;
 export const DEFAULT_DEGRADE_FPS = 35;
@@ -50,6 +54,10 @@ export const DEFAULT_OPTIONS: WrapperOptions = {
   particleScrollType: DEFAULT_PARTICLE_SCROLL_TYPE,
   lifetimeOffsetRng: DEFAULT_LIFETIME_OFFSET_RNG,
   maxGroups: DEFAULT_MAX_GROUPS,
+  particleColor: DEFAULT_PARTICLE_COLOR,
+  particleColorVariance: DEFAULT_PARTICLE_COLOR_VARIANCE,
+  particleOpacity: DEFAULT_PARTICLE_OPACITY,
+  particleSoftness: DEFAULT_PARTICLE_SOFTNESS,
   debug: DEFAULT_DEBUG,
   autoDegrade: DEFAULT_AUTO_DEGRADE,
   degradeFps: DEFAULT_DEGRADE_FPS,

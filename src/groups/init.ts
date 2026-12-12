@@ -9,6 +9,7 @@ import {
   updateGroupSubBuffer,
 } from "../utils/groupController";
 import { convertStringValue } from "../utils/groupPos";
+import { applyBaseColorsToFreeParticles } from "../particles/color";
 
 export const initGroups = () => {
   const disableGroups: DisableGroups = (groupIds: number[]) => {
@@ -98,6 +99,8 @@ export const initGroups = () => {
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
     for (const id of groupIds) delete particles.pGroups[id];
+    //released particles fade back to their base color
+    applyBaseColorsToFreeParticles();
   };
   const addFromPoints = (pointData: CanvasPointData, gInput: GroupInput) => {
     if (particles.gl && particles.glDeps && particles.pGroups) {
@@ -195,6 +198,7 @@ export const initGroups = () => {
           action: gInput?.action,
           enabled: gInput?.enabled ?? true,
           radius: gInput?.radius ?? 6,
+          softness: gInput?.softness,
           hitbox: hitbox,
           held: false,
           dragging: false,

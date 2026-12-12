@@ -378,6 +378,11 @@ const options: WrapperOptions = {
   particleScrollType: "scrollY",
   lifetimeOffsetRng: 10,
   maxGroups: 10,
+  // look of particles that are not part of a group, see "Particle color and softness" below
+  particleColor: "#000000", // any CSS color, or a list like ["#ffd1dc", "#c9e4ff"]
+  particleColorVariance: 0,
+  particleOpacity: 0.9,
+  particleSoftness: 0,
   // log internal debug messages
   debug: false,
   // performance auto-degrade (opt-in), see below
@@ -387,6 +392,31 @@ const options: WrapperOptions = {
   // onFps: (fps) => {},      // called about once a second with the measured fps
   // onAutoDisable: () => {}, // called when autoDegrade stops the loop
 };
+```
+
+## Particle color and softness
+
+- `particleColor`: the base color of particles that are not part of a group. Any CSS color (`"#ff8a65"`, `"tomato"`, `"hsl(200 80% 70%)"`). Pass a list and each particle gets a random color along the gradient the list forms, e.g. `["#ffd1dc", "#c9e4ff", "#d7f8e0"]` for a soft pastel range.
+- `particleColorVariance` (0-1): randomly lightens or darkens each particle by up to this amount, for a subtle range of shades of the same color. `0.1`-`0.2` is a good start.
+- `particleOpacity` (0-1, default 0.9): opacity of the base color.
+- `particleSoftness` (0-1, default 0): how much the edges fade. `0` is a crisp circle, `1` fades from the center all the way out. Applies to every particle, group particles included, and can be changed while running (`particles.options.particleSoftness = 0.6`). Soft particles look smaller, so you may want a slightly bigger group `radius`.
+
+Each group can have its own softness by passing `softness` (0-1) to `addInputGroup`, e.g. a crisp logo next to soft, glowy text. Groups without it use `particleSoftness`. Change it while running with `particles.pGroups[groupId].softness = 0.5` (set it to `undefined` to go back to the global value).
+
+```
+particles.addInputGroup({ group: 0, softness: 0, inputs: [{ text: "Hard" }] });
+particles.addInputGroup({ group: 1, softness: 1, inputs: [{ text: "Soft" }] });
+```
+
+Change the base color while running with `particles.setParticleColor(color)` (one color or a list). Particles that are not in a group fade to the new color; group particles fade to their base color when the group is removed with `deleteAllGroups()`.
+
+```
+particles.init("particle-container", {
+  particleColor: ["#ffd1dc", "#c9e4ff"],
+  particleColorVariance: 0.15,
+  particleSoftness: 0.7,
+});
+particles.setParticleColor("#ffb347");
 ```
 
 ## Frame rate and auto-degrade

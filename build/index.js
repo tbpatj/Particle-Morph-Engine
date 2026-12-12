@@ -681,6 +681,183 @@ const $a7283a29703e99ff$export$68a8a9dfa699b192 = (inputs)=>{
 };
 
 
+const $66e1e1235678bf33$export$f3b5caa4a00c3279 = 50;
+const $66e1e1235678bf33$export$51605c39c230c251 = 50000;
+const $66e1e1235678bf33$export$503ac9bfa7c5b1a5 = 500;
+const $66e1e1235678bf33$export$74c9c08f3b99908b = 0.5;
+const $66e1e1235678bf33$export$7d7bb43632a67c08 = false;
+const $66e1e1235678bf33$export$51efc29cf0e38b8e = true;
+const $66e1e1235678bf33$export$487aef396aa81c49 = 10000;
+const $66e1e1235678bf33$export$5cb3add2e48bc41c = 10;
+const $66e1e1235678bf33$export$9d590174a2f0e0cc = "drag";
+const $66e1e1235678bf33$export$e60d2b4fcd97fa8f = "orbit";
+const $66e1e1235678bf33$export$7d2d298d1912af8d = 10000;
+const $66e1e1235678bf33$export$e1b79dea9cd2cacf = 0.003;
+const $66e1e1235678bf33$export$5f1debfa778f9e72 = "teleport";
+const $66e1e1235678bf33$export$f5a0f96f49718453 = 0.8;
+const $66e1e1235678bf33$export$ce10ae0621aa613f = true;
+const $66e1e1235678bf33$export$22786881a418d7e5 = "scrollY";
+const $66e1e1235678bf33$export$6ea01257f58c7a8a = 10;
+const $66e1e1235678bf33$export$9b952a292e69455b = 10;
+const $66e1e1235678bf33$export$9b8ce2844372256d = "#000000";
+const $66e1e1235678bf33$export$6d3c7fa4b8f2e120 = 0;
+const $66e1e1235678bf33$export$276804d5d441103e = 0.9;
+const $66e1e1235678bf33$export$1eb07ba37244564f = 0;
+const $66e1e1235678bf33$export$e5da889f5e2165e1 = false;
+const $66e1e1235678bf33$export$c24acc32779098d3 = false;
+const $66e1e1235678bf33$export$514c4e4cfd3a4547 = 35;
+const $66e1e1235678bf33$export$52eb63233baffca7 = 30;
+const $66e1e1235678bf33$export$93ca5d3f8675ae4c = {
+    resolutionPercent: $66e1e1235678bf33$export$f3b5caa4a00c3279,
+    particleCount: $66e1e1235678bf33$export$51605c39c230c251,
+    backgroundParticleCount: $66e1e1235678bf33$export$503ac9bfa7c5b1a5,
+    mapParticlesToClosestPoint: $66e1e1235678bf33$export$7d7bb43632a67c08,
+    prtclDstRng: $66e1e1235678bf33$export$74c9c08f3b99908b,
+    usePreciseMouseDetection: $66e1e1235678bf33$export$51efc29cf0e38b8e,
+    mouseInteractionFieldDistance: $66e1e1235678bf33$export$487aef396aa81c49,
+    mouseInteractionFieldIntensity: $66e1e1235678bf33$export$5cb3add2e48bc41c,
+    edgeInteractionType: $66e1e1235678bf33$export$5f1debfa778f9e72,
+    mouseInteractionType: $66e1e1235678bf33$export$9d590174a2f0e0cc,
+    mouseClickInteractionFieldDistance: $66e1e1235678bf33$export$7d2d298d1912af8d,
+    mouseClickInteractionFieldIntensity: $66e1e1235678bf33$export$e1b79dea9cd2cacf,
+    mouseClickInteractionType: $66e1e1235678bf33$export$e60d2b4fcd97fa8f,
+    edgeRestitution: $66e1e1235678bf33$export$f5a0f96f49718453,
+    useParticleQueue: $66e1e1235678bf33$export$ce10ae0621aa613f,
+    particleScrollType: $66e1e1235678bf33$export$22786881a418d7e5,
+    lifetimeOffsetRng: $66e1e1235678bf33$export$6ea01257f58c7a8a,
+    maxGroups: $66e1e1235678bf33$export$9b952a292e69455b,
+    particleColor: $66e1e1235678bf33$export$9b8ce2844372256d,
+    particleColorVariance: $66e1e1235678bf33$export$6d3c7fa4b8f2e120,
+    particleOpacity: $66e1e1235678bf33$export$276804d5d441103e,
+    particleSoftness: $66e1e1235678bf33$export$1eb07ba37244564f,
+    debug: $66e1e1235678bf33$export$e5da889f5e2165e1,
+    autoDegrade: $66e1e1235678bf33$export$c24acc32779098d3,
+    degradeFps: $66e1e1235678bf33$export$514c4e4cfd3a4547,
+    disableFps: $66e1e1235678bf33$export$52eb63233baffca7
+};
+
+
+
+/** Logs only when `particles.options.debug` is true. */ const $d7134a20e23d11a0$export$140d7860bc6d1e6e = (...args)=>{
+    if (globalThis.particles?.options?.debug) console.log("[particles]", ...args);
+};
+const $d7134a20e23d11a0$export$c106dd0671a0fc2d = (...args)=>{
+    console.warn("[particles]", ...args);
+};
+
+
+let $f4aa26b1343435f7$var$parseCtx = null;
+const $f4aa26b1343435f7$export$6e865ea70d7724f = (color)=>{
+    if (!$f4aa26b1343435f7$var$parseCtx && typeof document !== "undefined") $f4aa26b1343435f7$var$parseCtx = document.createElement("canvas").getContext("2d");
+    const ctx = $f4aa26b1343435f7$var$parseCtx;
+    if (!ctx) return [
+        0,
+        0,
+        0,
+        1
+    ];
+    // an invalid color leaves fillStyle unchanged, so reset it to a sentinel first
+    ctx.fillStyle = "#000000";
+    ctx.fillStyle = color;
+    const style = String(ctx.fillStyle);
+    if (typeof CSS !== "undefined" && CSS.supports && !CSS.supports("color", color)) (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)(`Could not parse particle color "${color}", using black.`);
+    if (style.startsWith("#")) {
+        const n = parseInt(style.slice(1, 7), 16);
+        return [
+            (n >> 16 & 255) / 255,
+            (n >> 8 & 255) / 255,
+            (n & 255) / 255,
+            1
+        ];
+    }
+    const parts = style.match(/[\d.]+/g)?.map(Number) ?? [
+        0,
+        0,
+        0,
+        1
+    ];
+    return [
+        parts[0] / 255,
+        parts[1] / 255,
+        parts[2] / 255,
+        parts[3] ?? 1
+    ];
+};
+const $f4aa26b1343435f7$var$clamp01 = (n)=>n < 0 ? 0 : n > 1 ? 1 : n;
+const $f4aa26b1343435f7$export$a8ca3a1c9c961581 = (count, options)=>{
+    const input = options.particleColor ?? (0, $66e1e1235678bf33$export$9b8ce2844372256d);
+    const list = (Array.isArray(input) ? input : [
+        input
+    ]).filter(Boolean);
+    const stops = (list.length ? list : [
+        (0, $66e1e1235678bf33$export$9b8ce2844372256d)
+    ]).map($f4aa26b1343435f7$export$6e865ea70d7724f);
+    const variance = $f4aa26b1343435f7$var$clamp01(options.particleColorVariance ?? 0);
+    const opacity = $f4aa26b1343435f7$var$clamp01(options.particleOpacity ?? 0.9);
+    const out = new Float32Array(count * 4);
+    for(let i = 0; i < count; i++){
+        let c = stops[0];
+        if (stops.length > 1) {
+            const t = Math.random() * (stops.length - 1);
+            const s = Math.min(Math.floor(t), stops.length - 2);
+            const f = t - s;
+            const a = stops[s];
+            const b = stops[s + 1];
+            c = [
+                a[0] + (b[0] - a[0]) * f,
+                a[1] + (b[1] - a[1]) * f,
+                a[2] + (b[2] - a[2]) * f,
+                a[3] + (b[3] - a[3]) * f
+            ];
+        }
+        // shift toward white (positive) or black (negative) to keep the hue
+        const shift = variance ? (Math.random() * 2 - 1) * variance : 0;
+        const o = i * 4;
+        for(let ch = 0; ch < 3; ch++)out[o + ch] = $f4aa26b1343435f7$var$clamp01(shift >= 0 ? c[ch] + (1 - c[ch]) * shift : c[ch] * (1 + shift));
+        out[o + 3] = c[3] * opacity;
+    }
+    return out;
+};
+const $f4aa26b1343435f7$export$6455c5aaf1d731c3 = {
+    base: null
+};
+const $f4aa26b1343435f7$export$d11f6074e68ef68e = ()=>{
+    const gl = particles.gl;
+    const deps = particles.glDeps;
+    const base = $f4aa26b1343435f7$export$6455c5aaf1d731c3.base;
+    if (!gl || !deps || !base) return;
+    const count = base.length / 4;
+    const used = new Uint8Array(count);
+    const ranges = (0, $fc8d352d0f6fe693$export$5756766be247d04a)(Object.keys(particles.pGroups).map(Number), particles.pGroups);
+    for (const r of ranges)for(let i = Math.max(0, r.startIndx); i < Math.min(count, r.endIndx); i++)used[i] = 1;
+    const write = (start, end)=>{
+        for (const name of [
+            "dest_color0",
+            "dest_color1"
+        ]){
+            gl.bindBuffer(gl.ARRAY_BUFFER, deps.buffers[name].buffer);
+            gl.bufferSubData(gl.ARRAY_BUFFER, start * 16, base, start * 4, (end - start) * 4);
+        }
+    };
+    let runStart = -1;
+    for(let i = 0; i <= count; i++){
+        const free = i < count && !used[i];
+        if (free && runStart < 0) runStart = i;
+        else if (!free && runStart >= 0) {
+            write(runStart, i);
+            runStart = -1;
+        }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+};
+const $f4aa26b1343435f7$export$a84195d18e286453 = (color)=>{
+    particles.options.particleColor = color;
+    if (!particles.glDeps || !$f4aa26b1343435f7$export$6455c5aaf1d731c3.base) return;
+    $f4aa26b1343435f7$export$6455c5aaf1d731c3.base = $f4aa26b1343435f7$export$a8ca3a1c9c961581($f4aa26b1343435f7$export$6455c5aaf1d731c3.base.length / 4, particles.options);
+    $f4aa26b1343435f7$export$d11f6074e68ef68e();
+};
+
+
 const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
     const disableGroups = (groupIds)=>{
         for(const indx in groupIds){
@@ -752,6 +929,8 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
             gl.bindBuffer(gl.ARRAY_BUFFER, null);
         }
         for (const id of groupIds)delete particles.pGroups[id];
+        //released particles fade back to their base color
+        (0, $f4aa26b1343435f7$export$d11f6074e68ef68e)();
     };
     const addFromPoints = (pointData, gInput)=>{
         if (particles.gl && particles.glDeps && particles.pGroups) {
@@ -826,6 +1005,7 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
                     action: gInput?.action,
                     enabled: gInput?.enabled ?? true,
                     radius: gInput?.radius ?? 6,
+                    softness: gInput?.softness,
                     hitbox: hitbox,
                     held: false,
                     dragging: false,
@@ -852,60 +1032,6 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
 
 
 
-const $66e1e1235678bf33$export$f3b5caa4a00c3279 = 50;
-const $66e1e1235678bf33$export$51605c39c230c251 = 50000;
-const $66e1e1235678bf33$export$503ac9bfa7c5b1a5 = 500;
-const $66e1e1235678bf33$export$74c9c08f3b99908b = 0.5;
-const $66e1e1235678bf33$export$7d7bb43632a67c08 = false;
-const $66e1e1235678bf33$export$51efc29cf0e38b8e = true;
-const $66e1e1235678bf33$export$487aef396aa81c49 = 10000;
-const $66e1e1235678bf33$export$5cb3add2e48bc41c = 10;
-const $66e1e1235678bf33$export$9d590174a2f0e0cc = "drag";
-const $66e1e1235678bf33$export$e60d2b4fcd97fa8f = "orbit";
-const $66e1e1235678bf33$export$7d2d298d1912af8d = 10000;
-const $66e1e1235678bf33$export$e1b79dea9cd2cacf = 0.003;
-const $66e1e1235678bf33$export$5f1debfa778f9e72 = "teleport";
-const $66e1e1235678bf33$export$f5a0f96f49718453 = 0.8;
-const $66e1e1235678bf33$export$ce10ae0621aa613f = true;
-const $66e1e1235678bf33$export$22786881a418d7e5 = "scrollY";
-const $66e1e1235678bf33$export$6ea01257f58c7a8a = 10;
-const $66e1e1235678bf33$export$9b952a292e69455b = 10;
-const $66e1e1235678bf33$export$e5da889f5e2165e1 = false;
-const $66e1e1235678bf33$export$c24acc32779098d3 = false;
-const $66e1e1235678bf33$export$514c4e4cfd3a4547 = 35;
-const $66e1e1235678bf33$export$52eb63233baffca7 = 30;
-const $66e1e1235678bf33$export$93ca5d3f8675ae4c = {
-    resolutionPercent: $66e1e1235678bf33$export$f3b5caa4a00c3279,
-    particleCount: $66e1e1235678bf33$export$51605c39c230c251,
-    backgroundParticleCount: $66e1e1235678bf33$export$503ac9bfa7c5b1a5,
-    mapParticlesToClosestPoint: $66e1e1235678bf33$export$7d7bb43632a67c08,
-    prtclDstRng: $66e1e1235678bf33$export$74c9c08f3b99908b,
-    usePreciseMouseDetection: $66e1e1235678bf33$export$51efc29cf0e38b8e,
-    mouseInteractionFieldDistance: $66e1e1235678bf33$export$487aef396aa81c49,
-    mouseInteractionFieldIntensity: $66e1e1235678bf33$export$5cb3add2e48bc41c,
-    edgeInteractionType: $66e1e1235678bf33$export$5f1debfa778f9e72,
-    mouseInteractionType: $66e1e1235678bf33$export$9d590174a2f0e0cc,
-    mouseClickInteractionFieldDistance: $66e1e1235678bf33$export$7d2d298d1912af8d,
-    mouseClickInteractionFieldIntensity: $66e1e1235678bf33$export$e1b79dea9cd2cacf,
-    mouseClickInteractionType: $66e1e1235678bf33$export$e60d2b4fcd97fa8f,
-    edgeRestitution: $66e1e1235678bf33$export$f5a0f96f49718453,
-    useParticleQueue: $66e1e1235678bf33$export$ce10ae0621aa613f,
-    particleScrollType: $66e1e1235678bf33$export$22786881a418d7e5,
-    lifetimeOffsetRng: $66e1e1235678bf33$export$6ea01257f58c7a8a,
-    maxGroups: $66e1e1235678bf33$export$9b952a292e69455b,
-    debug: $66e1e1235678bf33$export$e5da889f5e2165e1,
-    autoDegrade: $66e1e1235678bf33$export$c24acc32779098d3,
-    degradeFps: $66e1e1235678bf33$export$514c4e4cfd3a4547,
-    disableFps: $66e1e1235678bf33$export$52eb63233baffca7
-};
-
-
-/** Logs only when `particles.options.debug` is true. */ const $d7134a20e23d11a0$export$140d7860bc6d1e6e = (...args)=>{
-    if (globalThis.particles?.options?.debug) console.log("[particles]", ...args);
-};
-const $d7134a20e23d11a0$export$c106dd0671a0fc2d = (...args)=>{
-    console.warn("[particles]", ...args);
-};
 
 
 const $1eaae447be454f5d$export$bcc055cbeafc94cf = (mouse)=>{
@@ -1253,6 +1379,8 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
     let matrices = new Array(options.maxGroups * 9).fill(0);
     const uniformActions = new Array(options.maxGroups).fill(0);
     const groupRads = new Array(options.maxGroups).fill(0);
+    //-1 means "use the global softness"
+    const groupSoftness = new Array(options.maxGroups).fill(-1);
     let usedParticles = 0;
     let cursorOverClickable = false;
     for(const key in groupKeys){
@@ -1272,6 +1400,7 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
         uniformActions[Number(groupIndx)] = group.enabled ? uniformAction : -2;
         usedParticles = Math.max(usedParticles, group.endIndx);
         groupRads[Number(groupIndx)] = radius;
+        if (typeof group.softness === "number") groupSoftness[Number(groupIndx)] = Math.min(1, Math.max(0, group.softness));
         if (group?.onDrag && group.dragging) group.onDrag({
             ...group.lastMouseEvent,
             mouse: structuredClone(mouse),
@@ -1347,6 +1476,7 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
     gl.uniform1fv(uniforms.u_matrices.loc, matrices);
     gl.uniform1iv(uniforms.group_actions.loc, uniformActions);
     gl.uniform1fv(uniforms.group_rads.loc, groupRads);
+    gl.uniform1fv(uniforms.group_softness.loc, groupSoftness);
     return Math.max(usedParticles - options.backgroundParticleCount, 0);
 };
 
@@ -1368,6 +1498,8 @@ const $bf6531cc100f87f6$export$2c7c73aa854b0614 = (gl, deps, options, mouse, wid
     gl.uniform4f(uniforms.md2.loc, mouse.mag, mouse.magSqr, mouse.leftMouseDown ? 1.0 : 0.0, 0.0);
     gl.uniform1f(uniforms.u_time.loc, performance.now());
     gl.uniform1f(uniforms.dpi.loc, dpi);
+    const softness = options.particleSoftness ?? 0;
+    gl.uniform1f(uniforms.u_softness.loc, softness < 0 ? 0 : softness > 1 ? 1 : softness);
     gl.uniform2f(uniforms.scroll.loc, mouse.scrollDX, mouse.scrollDY / 7);
     const interactionType = options.mouseClickInteractionType === "push" ? 0.0 : options.mouseClickInteractionType === "orbit" ? 1.0 : 2.0;
     const edgeInteractionType = options.edgeInteractionType === "bounce" ? 2.0 : options.edgeInteractionType === "teleport" ? 0.0 : 0.0;
@@ -1586,12 +1718,18 @@ const $15e8ca4a30af05be$export$6a8b948c2f92957b = (options)=>{
   // }
 
 
+  // 0 = crisp edge, 1 = fades from the center all the way to the edge
+  // (the group's softness, or the global one, picked in the vertex shader)
+  in float v_softness;
+
   void main() {
-    vec2 delta = gl_PointCoord - vec2(0.5,0.5);
-    float lenSqr = abs(dot(delta,delta));
-    float a = smoothstep(0.25,0.24,lenSqr);
-      outColor = v_color * a;
-    }
+    // 0 at the center of the point, 1 at its edge
+    float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
+    float inner = clamp(1.0 - v_softness, 0.0, 0.98);
+    float a = 1.0 - smoothstep(inner, 1.0, d);
+    // the blend func expects premultiplied alpha
+    outColor = vec4(v_color.rgb * v_color.a, v_color.a) * a;
+  }
     `;
 };
 
@@ -1623,6 +1761,8 @@ const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
   uniform float u_matrices[${maxGroups * 9}];
   uniform int group_actions[${maxGroups}];
   uniform float group_rads[${maxGroups}];
+  uniform float group_softness[${maxGroups}]; // -1 = use u_softness
+  uniform float u_softness;
   uniform float u_time;
   uniform float dpi;
 
@@ -1636,6 +1776,7 @@ const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
 
   //fragment shader outputs
   out vec4 v_color;
+  out float v_softness;
 
   highp float random(vec2 co) {
     highp float a = 12.9898;
@@ -1806,6 +1947,8 @@ const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
       }
     } else {
       new_pos.y = new_pos.y + scroll.y * radius;
+      //particles without a group ease back to their base color
+      new_color = new_color + (dest_color - new_color) / 30.0;
     }
 // ---------------------- LIFETIME ----------------------
     if(new_lifetime > 0.999){
@@ -1827,6 +1970,12 @@ const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
 // --------------- OUTPUTS ---------------
     gl_Position = vec4(clipSpace*vec2(1,-1), 0, 1) + vec4(vert_pos.x,vert_pos.y,0,0);
     v_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
+    float softness = u_softness;
+    if(dest.z >= 0.0){
+      float g_soft = group_softness[int(dest.z)];
+      if(g_soft >= 0.0) softness = g_soft;
+    }
+    v_softness = softness;
     //make sure to not return a negative here or else it breaks on some devices
     gl_PointSize = max(new_rad,0.0) * dpi;
 
@@ -1883,12 +2032,13 @@ const $dac313f5efd752a9$export$ec5db564352962b = (gl, buffers, data, VAO, nameEx
 };
 
 
+
 const $3adc5cdc6f1b732b$export$719578037a5e3556 = (width, height, options)=>{
     const data = {};
     $3adc5cdc6f1b732b$var$createVertexData(data);
     $3adc5cdc6f1b732b$var$createOffsetVelocities(data, width, height, options.particleCount);
     $3adc5cdc6f1b732b$var$createDestData(data, options.particleCount);
-    $3adc5cdc6f1b732b$var$createColorDataWDest(data, options.particleCount);
+    $3adc5cdc6f1b732b$var$createColorDataWDest(data, options);
     $3adc5cdc6f1b732b$var$createRadiusData(data, options.particleCount);
     $3adc5cdc6f1b732b$var$createLifetimeData(data, options.particleCount);
     return data;
@@ -1916,26 +2066,18 @@ const $3adc5cdc6f1b732b$var$createDestData = (dataObj, instances)=>{
         data: dest
     };
 };
-const $3adc5cdc6f1b732b$var$createColorDataWDest = (dataObj, instances)=>{
-    const color = new Float32Array(4 * instances);
-    const colorDest = new Float32Array(4 * instances);
-    for(let i = 0; i < instances * 4; i += 4){
-        color[i] = 0;
-        color[i + 1] = 0;
-        color[i + 2] = 0;
-        color[i + 3] = 0.9;
-        colorDest[i] = 0;
-        colorDest[i + 1] = 0;
-        colorDest[i + 2] = 0;
-        colorDest[i + 3] = 0.4;
-    }
+const $3adc5cdc6f1b732b$var$createColorDataWDest = (dataObj, options)=>{
+    const instances = options.particleCount;
+    //every particle starts at, and rests at, its base color
+    const base = (0, $f4aa26b1343435f7$export$a8ca3a1c9c961581)(instances, options);
+    (0, $f4aa26b1343435f7$export$6455c5aaf1d731c3).base = base;
     dataObj.color = {
         instances: instances,
-        data: color
+        data: new Float32Array(base)
     };
     dataObj.dest_color = {
         instances: instances,
-        data: colorDest
+        data: new Float32Array(base)
     };
 };
 const $3adc5cdc6f1b732b$var$createRadiusData = (data, instances)=>{
@@ -2061,8 +2203,10 @@ const $a311ba6c7cd7715b$export$15b5ce5fc6765dda = (gl, program, options)=>{
     addUniform("u_matrices", "1fv");
     addUniform("group_actions", "1iv");
     addUniform("group_rads", "1fv");
+    addUniform("group_softness", "1fv");
     addUniform("u_time", "1f");
     addUniform("dpi", "1f");
+    addUniform("u_softness", "1f");
     return uniforms;
 };
 
@@ -2258,6 +2402,7 @@ const $e3f8043cccf22f71$export$f41068b587f3c406 = ()=>{
 
 
 
+
 const $6b4cd17f9dd203c8$var$hasDOM = ()=>typeof window !== "undefined" && typeof document !== "undefined";
 let $6b4cd17f9dd203c8$var$supportedCache;
 const $6b4cd17f9dd203c8$export$48c17662a6902497 = ()=>{
@@ -2312,6 +2457,7 @@ const $6b4cd17f9dd203c8$export$d850f7020e130111 = ()=>{
         ...(0, $66e1e1235678bf33$export$93ca5d3f8675ae4c)
     };
     particles.fps = 0;
+    (0, $f4aa26b1343435f7$export$6455c5aaf1d731c3).base = null;
     (0, $dded3f9244f2489e$export$874fd8712028ad21).container = null;
     (0, $dded3f9244f2489e$export$874fd8712028ad21).cursorOverClickable = false;
     (0, $dded3f9244f2489e$export$75792103f5539cc3)(true);
@@ -2425,6 +2571,7 @@ async function $82c3195d5bfb8829$export$7c2bbd6fc40874b4(url, unique) {
 
 
 
+
 // Nothing here touches window/document, so importing during SSR is safe. Sizes
 // and the dpi are measured in init.
 const $8fa633690b3b130a$var$controller = {
@@ -2441,6 +2588,7 @@ const $8fa633690b3b130a$var$controller = {
     destroy: (0, $6b4cd17f9dd203c8$export$d850f7020e130111),
     isSupported: (0, $6b4cd17f9dd203c8$export$48c17662a6902497),
     setDpi: (0, $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1),
+    setParticleColor: (0, $f4aa26b1343435f7$export$a84195d18e286453),
     loadImageURL: (0, $82c3195d5bfb8829$export$7c2bbd6fc40874b4),
     loop: ()=>console.error("Particles not initialized"),
     animFrameCBNum: 0,
