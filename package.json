@@ -51,8 +51,8 @@
     "url": "https://github.com/tbpatj/Particle-Morph-Engine/issues"
   },
   "devDependencies": {
-    "parcel": "^2.12.0",
-    "typescript": "^5.5.2"
+    "parcel": "^2.16.4",
+    "typescript": "^7.0.2"
   },
   "targets": {
     "main": {
