@@ -1,14 +1,35 @@
 {
-  "name": "particles",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "particle-morph",
+  "version": "1.1.0",
+  "description": "A WebGL particle engine that morphs hundreds of thousands of particles into text, images and shapes.",
+  "type": "module",
+  "source": "src/index.ts",
+  "main": "./build/index.cjs",
+  "module": "./build/index.mjs",
+  "types": "./build/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/types/index.d.ts",
+      "import": "./build/index.mjs",
+      "require": "./build/index.cjs"
+    },
+    "./global": "./build/index.js",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "./build/index.js",
+  "jsdelivr": "./build/index.js",
+  "sideEffects": true,
+  "files": [
+    "build",
+    "src",
+    "LICENSE",
+    "readme.md"
+  ],
   "scripts": {
     "start": "parcel src/index.html",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "parcel build src/index.ts --dist-dir dist --out-file particles.js",
-    "build_2": "parcel build src/index.ts --public-url ./  --no-source-maps --dist-dir ./build --no-cache",
-    "build_serve": "npm run build"
+    "build": "rm -rf build .parcel-cache && parcel build --no-cache && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
@@ -26,8 +47,40 @@
   "author": "TJ Luebke <luebkedev@gmail.com>",
   "license": "MIT",
   "homepage": "https://tbpatj.github.io/Particle-Morph-Engine/demo/",
+  "bugs": {
+    "url": "https://github.com/tbpatj/Particle-Morph-Engine/issues"
+  },
   "devDependencies": {
     "parcel": "^2.12.0",
     "typescript": "^5.5.2"
+  },
+  "targets": {
+    "main": {
+      "source": "src/index.ts",
+      "outputFormat": "commonjs",
+      "isLibrary": true,
+      "optimize": true,
+      "sourceMap": false
+    },
+    "module": {
+      "source": "src/index.ts",
+      "outputFormat": "esmodule",
+      "isLibrary": true,
+      "optimize": true,
+      "sourceMap": false
+    },
+    "types": false,
+    "global": {
+      "source": "src/index.ts",
+      "distDir": "build",
+      "outputFormat": "global",
+      "isLibrary": false,
+      "optimize": false,
+      "sourceMap": false,
+      "context": "browser",
+      "engines": {
+        "browsers": "> 0.25%, not dead"
+      }
+    }
   }
 }

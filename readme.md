@@ -16,23 +16,48 @@ node and browser versions need to be >= 17. project uses calls such as
 
 # How to Setup:
 
-Load in the library using the script tag, using either a built .js file or load it from a external source
+## Option 1: script tag (CDN)
 
-```
+Load in the library using the script tag, using either a built .js file or load it from a external source. This creates a global `particles` object.
+
+```html
 <script src="https://cdn.jsdelivr.net/gh/tbpatj/Particle-Morph-Engine@latest/build/index.js"></script>
 ```
 
-OR install using npm
+## Option 2: install from GitHub (npm / pnpm / yarn)
 
-```
-npm i particle-morph
+The built files are committed to the repo, so you can install straight from GitHub with no build step:
+
+```bash
+npm install github:tbpatj/Particle-Morph-Engine
 ```
 
-(if using npm be sure to import the particle-morph engine in the entry file or file with which you will start using the engine)
-
+```bash
+pnpm add github:tbpatj/Particle-Morph-Engine
 ```
-//if using npm package
-import "particle-morph"
+
+```bash
+yarn add github:tbpatj/Particle-Morph-Engine
+```
+
+Pin a branch, tag or commit by adding `#<ref>`, for example `github:tbpatj/Particle-Morph-Engine#v1.1.0`.
+
+Then import it. It ships ESM, CommonJS and TypeScript types:
+
+```ts
+import particles from "particle-morph";
+// or: import { particles } from "particle-morph";
+// or, to just set up the global: import "particle-morph";
+
+particles.init("particle-container");
+```
+
+Importing also sets the global `particles` (typed as `globalThis.particles`), so the examples below work either way. Importing on the server (e.g. SSR) is safe, but call `init` only in the browser.
+
+Types are exported too:
+
+```ts
+import type { GroupInput, OptionalWrapperOptions, GroupAction } from "particle-morph";
 ```
 
 Make sure to create a div element with an id to contain the particles
@@ -43,11 +68,8 @@ Make sure to create a div element with an id to contain the particles
 
 Call the library init function passing in the particle container id as a string, the command will run synchronously and throw errors if something is wrong. The second parameter you pass can override default values for the particle engine, such as how many particles are in the background
 
-if using npm, you may need to preface particles with global
-
 ```
 particles.init("particle-container")
-// or global.particles.init("particle-container")
 ```
 
 Check if the library initialization was successful
@@ -56,7 +78,6 @@ Check if the library initialization was successful
 if(particles.ready) {
     //do what ever you want
 }
-// or global.particles.ready
 ```
 
 If you properly ran this code you should see the default floating particles displaying on the screen,
@@ -293,6 +314,15 @@ const options: WrapperOptions = {
   maxGroups: 10,
 };
 ```
+
+# Developing
+
+```bash
+npm install
+npm run build   # writes build/index.js (script tag), build/index.mjs, build/index.cjs and build/types
+```
+
+Commit the `build/` folder after building: installs from GitHub use those files directly.
 
 # TODO
 
