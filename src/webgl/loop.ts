@@ -79,7 +79,8 @@ export const webGLLoop = (
     options,
     mouse
   );
-  // console.log(gl.canvas.width);
+  //a group callback may have called destroy() (or re-init) during updateGroups
+  if (particles.glDeps !== deps) return;
 
   gl.beginTransformFeedback(gl.POINTS);
   gl.drawArraysInstanced(

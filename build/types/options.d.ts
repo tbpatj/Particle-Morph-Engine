@@ -17,4 +17,8 @@ export declare const DEFAULT_USE_PARTICLE_QUEUE = true;
 export declare const DEFAULT_PARTICLE_SCROLL_TYPE = "scrollY";
 export declare const DEFAULT_LIFETIME_OFFSET_RNG = 10;
 export declare const DEFAULT_MAX_GROUPS = 10;
+export declare const DEFAULT_DEBUG = false;
+export declare const DEFAULT_AUTO_DEGRADE = false;
+export declare const DEFAULT_DEGRADE_FPS = 35;
+export declare const DEFAULT_DISABLE_FPS = 30;
 export declare const DEFAULT_OPTIONS: WrapperOptions;

@@ -30,7 +30,9 @@ export const initGroups = () => {
     offset?: number
   ) => {
     if (particles.gl && particles.glDeps) {
-      const ranges = getGroupSubBufferRange(groupIds, particles.pGroups);
+      const ranges = getGroupSubBufferRange(groupIds, particles.pGroups).filter(
+        (range) => range.startIndx >= 0 && range.endIndx > range.startIndx
+      );
       const rOffset = offset ?? particles.options.lifetimeOffsetRng;
       for (const i in ranges) {
         const range = ranges[i];
@@ -56,14 +58,46 @@ export const initGroups = () => {
       }
     }
   };
+  /**
+   * Remove every group.
+   * - useLifetime true: set each group's lifetime to 0 so its particles fade
+   *   out; the render loop removes the groups once their lifetime runs out.
+   * - otherwise: remove the groups right away and release their particles
+   *   (their destination group is reset so they are no longer drawn).
+   */
   const deleteAllGroups = (useLifetime?: boolean) => {
-    if (useLifetime) {
-      //just set every possible group's lifetime to 0 so they fade away
-      setGroupLifetime(
-        new Array(particles.options.maxGroups).map((v, i) => i),
-        0
-      );
+    const groupIds = Object.keys(particles.pGroups).map(Number);
+    if (groupIds.length === 0) return;
+    if (useLifetime && particles.gl && particles.glDeps) {
+      setGroupLifetime(groupIds, 0);
+      return;
     }
+    if (particles.gl && particles.glDeps) {
+      const gl = particles.gl;
+      for (const id of groupIds) {
+        const group = particles.pGroups[id];
+        const amountOfParticles = group.endIndx - group.startIndx;
+        if (amountOfParticles <= 0) continue;
+        //dest z of -1 means "no group"
+        const dest = new Float32Array(amountOfParticles * 3);
+        for (let i = 2; i < dest.length; i += 3) dest[i] = -1;
+        const gsbdp: GroupSubBufferDataPackage = {
+          gl,
+          deps: particles.glDeps,
+          startIndx: group.startIndx,
+          amountOfParticles,
+        };
+        updateGroupSubBuffer(gsbdp, "dest", dest, 3);
+        updateGroupSubBuffer(
+          gsbdp,
+          "lifetime",
+          new Float32Array(amountOfParticles).fill(-1),
+          1
+        );
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+    for (const id of groupIds) delete particles.pGroups[id];
   };
   const addFromPoints = (pointData: CanvasPointData, gInput: GroupInput) => {
     if (particles.gl && particles.glDeps && particles.pGroups) {

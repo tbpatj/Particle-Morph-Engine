@@ -60,28 +60,92 @@ Types are exported too:
 import type { GroupInput, OptionalWrapperOptions, GroupAction } from "particle-morph";
 ```
 
-Make sure to create a div element with an id to contain the particles
+Make sure to create a div element with an id to contain the particles. Give it an explicit size: the canvas fills the container's content box and does not size the container itself, so a container with no height shows nothing.
 
-```
-<div id="particle-container">
-```
-
-Call the library init function passing in the particle container id as a string, the command will run synchronously and throw errors if something is wrong. The second parameter you pass can override default values for the particle engine, such as how many particles are in the background
-
-```
-particles.init("particle-container")
+```html
+<div id="particle-container" style="width: 100vw; height: 100vh;"></div>
 ```
 
-Check if the library initialization was successful
+Call the library init function passing in the particle container id as a string. It runs synchronously and returns `true` on success. It does not throw: when it is called outside the browser, the container is not found, WebGL2 is not supported or the GL setup fails, it logs a `console.warn`, cleans up anything it created and returns `false`. The second parameter you pass can override default values for the particle engine, such as how many particles are in the background
 
-```
-if(particles.ready) {
-    //do what ever you want
+```js
+if (particles.init("particle-container")) {
+  particles.start();
 }
 ```
 
+You can also check `particles.ready` after init.
+
 If you properly ran this code you should see the default floating particles displaying on the screen,
 The amount of these particles can be changed before running the .init function by changing particles.options.backgroundParticleCount, which also has to be equal to or less than particles.options.particleCount
+
+# Lifecycle
+
+| Method | What it does |
+| --- | --- |
+| `isSupported(): boolean` | Whether the browser can run the engine (WebGL2). Creates and immediately releases a throwaway context. Returns `false` during SSR. |
+| `init(containerId: string, options?: OptionalWrapperOptions): boolean` | Creates the two canvases inside the container, sets up WebGL, listeners and a `ResizeObserver` on the container. Returns `false` (with a `console.warn`) on failure. If the engine is already initialized, `init` calls `destroy()` first and then initializes again (even for the same container), so canvases and listeners are never duplicated. |
+| `start(): void` | Starts or resumes the render loop. Calling it while the loop runs does nothing (there is never more than one loop). Calling it before `init` makes `init` start the loop. |
+| `stop(): void` | Pauses the render loop. GL state and groups are kept, `start()` resumes. |
+| `destroy(): void` | Stops the loop, removes every event listener and the resize observer, frees all WebGL objects (programs, shaders, buffers, VAOs, transform feedbacks) and loses the context, removes the canvases, resets groups, mouse and options to their defaults. Safe to call more than once or before `init`. Call `init` again afterwards to start over, on any container. |
+| `setDpi(dpi: number): void` | Changes the pixel ratio the particles render at. No-op before `init` (`init` picks a default from the device). |
+
+Notes:
+
+- The canvas follows the container's size (via `ResizeObserver`, falling back to the window `resize` event in old browsers), not just the window's.
+- Rendering pauses while the tab is hidden and resumes when it is visible again.
+- When the page is unloaded for good (`pagehide` that is not going into the back/forward cache), the engine destroys itself.
+- `destroy()` resets `particles.options` to the defaults, so a second `init` starts from the defaults plus whatever options you pass it.
+
+## SvelteKit / Svelte 5 (or any SPA)
+
+The module is safe to import on the server, but `init` must run in the browser. Initialize when the component mounts and call `destroy` when it unmounts, so client side navigation never leaks canvases, listeners or WebGL contexts:
+
+```svelte
+<script lang="ts">
+  import { onMount } from "svelte";
+  import particles from "particle-morph";
+
+  onMount(() => {
+    if (!particles.isSupported()) return; // show a fallback instead
+    if (!particles.init("particle-container", { particleCount: 20000 })) return;
+    particles.start();
+    particles.addInputGroup({ group: 0, inputs: [{ text: "Hello" }] });
+    return () => particles.destroy();
+  });
+</script>
+
+<div id="particle-container" style="width: 100%; height: 100vh;"></div>
+```
+
+With runes you can use `$effect` the same way (it only runs in the browser):
+
+```ts
+$effect(() => {
+  if (particles.init("particle-container")) particles.start();
+  return () => particles.destroy();
+});
+```
+
+To keep the library out of the server bundle entirely, import it lazily in the browser:
+
+```ts
+onMount(() => {
+  let p: typeof import("particle-morph").default | undefined;
+  let unmounted = false;
+  import("particle-morph").then(({ default: particles }) => {
+    if (unmounted) return;
+    p = particles;
+    if (particles.init("particle-container")) particles.start();
+  });
+  return () => {
+    unmounted = true;
+    p?.destroy();
+  };
+});
+```
+
+The engine is a singleton: only one container can be active at a time. Calling `init` for a new page's container while the old one is still mounted destroys the old one first.
 
 # How to create particle groups
 
@@ -278,6 +342,8 @@ setTimeout(() =>{
 Other functions include deleting the groups and setting the lifetime of the groups
 lifetime - is how much longer the particle has left to live, after the allocated life is gone it will disappear.
 
+`deleteAllGroups(true)` sets every group's lifetime to 0 so the particles fade out, the groups are removed once their lifetime runs out. `deleteAllGroups()` / `deleteAllGroups(false)` removes every group immediately and releases its particles.
+
 ```
 //removing groups
 deleteAllGroups(false) // boolean passed is optional and tells whether to use the group lifetime or not
@@ -312,13 +378,31 @@ const options: WrapperOptions = {
   particleScrollType: "scrollY",
   lifetimeOffsetRng: 10,
   maxGroups: 10,
+  // log internal debug messages
+  debug: false,
+  // performance auto-degrade (opt-in), see below
+  autoDegrade: false,
+  degradeFps: 35,
+  disableFps: 30,
+  // onFps: (fps) => {},      // called about once a second with the measured fps
+  // onAutoDisable: () => {}, // called when autoDegrade stops the loop
 };
 ```
+
+## Frame rate and auto-degrade
+
+The loop always measures the frame rate: it is available as `particles.fps` and passed to `options.onFps(fps)` about once a second.
+
+With `autoDegrade: true`, the samples taken between roughly 3 and 12 seconds after `start()` are checked (time while the tab is hidden does not count):
+
+- fps below `degradeFps` (default 35): the dpi is lowered by 0.25 (not below 1), at most once a second.
+- fps below `disableFps` (default 30): the dpi is dropped straight to 1; if it already is 1, the loop is stopped (like `stop()`, GL state is kept) and `options.onAutoDisable()` is called. Call `destroy()` from that callback if you want to free the GPU memory too.
 
 # Developing
 
 ```bash
 npm install
+npm run typecheck
 npm run build   # writes build/index.js (script tag), build/index.mjs, build/index.cjs and build/types
 ```
 
@@ -330,6 +414,5 @@ Since this was orignally a part of my portfolio and I had created a whole engine
 
 - add in vector map, for more fluid dynamics of particles
 - pull back in some of the old options
-- add back in the fps reporting (very useful for devices that are running something on the graphics card already, like figma, photoshop or some other graphics heavy application,) this enables the program to not attempt to run if its causing too much lag as sometimes that is the case
 - optimize and update the allocation of particles
 - add the ability to create basic shapes. Instead of just text and images, you could do shape: "circle" or something and it would create a circle and render that to the ctx.

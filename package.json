@@ -1,6 +1,6 @@
 {
   "name": "particle-morph",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A WebGL particle engine that morphs hundreds of thousands of particles into text, images and shapes.",
   "type": "module",
   "source": "src/index.ts",

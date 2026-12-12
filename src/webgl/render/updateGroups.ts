@@ -1,4 +1,5 @@
 import { checkHitbox } from "../../groups/checkHitbox";
+import { runtime } from "../../particles/state";
 import { DefaultedWrapperOptions } from "../../types";
 import { ParticleGroups } from "../../types/groups";
 import { MouseCursor } from "../../types/mouse";
@@ -24,6 +25,7 @@ export const updateGroups = (
   let cursorOverClickable = false;
 
   for (const key in groupKeys) {
+    if (particles.glDeps !== deps) break;
     const groupIndx: any = groupKeys[key];
     const group = groups[groupIndx];
     const { xPos, yPos, rot, scaleX, scaleY, uniformAction, radius } =
@@ -119,10 +121,13 @@ export const updateGroups = (
     }
   }
 
-  if (cursorOverClickable) {
-    document.body.style.cursor = "pointer";
-  } else {
-    document.body.style.cursor = "default";
+  //a group callback may have called destroy() (or re-init), stop touching gl
+  if (particles.glDeps !== deps) return 0;
+  //only touch the page cursor when hovering changes, and hand it back to the
+  //page's own css (instead of forcing "default") when leaving a group
+  if (cursorOverClickable !== runtime.cursorOverClickable) {
+    runtime.cursorOverClickable = cursorOverClickable;
+    document.body.style.cursor = cursorOverClickable ? "pointer" : "";
   }
   // gl.uniform1fv(uniforms.u.loc, matrices);
   gl.uniform1fv(uniforms.u_matrices.loc, matrices);

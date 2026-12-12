@@ -19,7 +19,7 @@ export const createProgram = (
     const success = gl.getProgramParameter(program, gl.LINK_STATUS);
     if (success) return program;
   }
-  if (program) console.log(gl.getProgramInfoLog(program));
+  if (program) console.warn("[particles] program link failed:", gl.getProgramInfoLog(program));
   gl.deleteProgram(program);
   return null;
 };

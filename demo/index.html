@@ -5,15 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Project</title>
   </head>
-  </head>
   <body style="margin:0px;">
-    <div id="particle-container"></div>
+    <div id="particle-container" style="width:100vw;height:100vh;"></div>
      <script src="https://cdn.jsdelivr.net/gh/tbpatj/Particle-Morph-Engine@latest/build/index.js"></script>
     <script>
         // Code to be executed after the DOM is loaded
         document.addEventListener("DOMContentLoaded",async () => {
           //initalize the particles
-          particles.init("particle-container", {prtcleCnt: 10000, backgroundParticleCount: 0});
+          particles.init("particle-container", {particleCount: 10000, backgroundParticleCount: 0});
           //just make sure we are good to go
           if(particles.glReady) {
             //start the render loop

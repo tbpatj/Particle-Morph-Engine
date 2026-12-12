@@ -1,1 +1,1 @@
-export declare const initializeGLRenderingContext: (canvasRef: HTMLCanvasElement) => WebGL2RenderingContext | null;
+export { initalizeGLRenderingContext as initializeGLRenderingContext } from "../init";

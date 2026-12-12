@@ -70,5 +70,8 @@ export const inititalizeGLDependencies = (
       return deps;
     }
   }
+  //setup failed, free what was created
+  if (vShader) gl.deleteShader(vShader);
+  if (fShader) gl.deleteShader(fShader);
   return null;
 };

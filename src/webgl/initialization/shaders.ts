@@ -12,7 +12,7 @@ export const createShader = (
       return shader;
     }
   }
-  if (shader) console.log(gl.getShaderInfoLog(shader));
+  if (shader) console.warn("[particles] shader compile failed:", gl.getShaderInfoLog(shader));
   gl.deleteShader(shader);
   return null;
 };
