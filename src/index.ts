@@ -8,7 +8,16 @@ import { startLoop } from "./particles/start";
 import { CanvasPointData } from "./canvasReader/canvasReading";
 import { loadImageURL } from "./utils/loadImage";
 
-globalThis.particles = {
+declare global {
+  // eslint-disable-next-line no-var
+  var particles: ParticleGlobalController;
+}
+
+const hasWindow = typeof window !== "undefined";
+
+// Only create the controller once, even if the script tag build and the
+// package are both loaded on the same page.
+if (!globalThis.particles) globalThis.particles = {
   deleteAllGroups: (useGroupLifetime?: boolean) =>
     console.error("Particles not initialized"),
   setGroupLifetime: (groupIds: number[], lifetime: number, offset?: number) =>
@@ -32,13 +41,38 @@ globalThis.particles = {
   gl: null,
   glCE: null,
   glReady: false,
-  glSize: { width: window.innerWidth, height: window.innerHeight },
+  glSize: {
+    width: hasWindow ? window.innerWidth : 0,
+    height: hasWindow ? window.innerHeight : 0,
+  },
   readerCE: null,
   ctx: null,
   readerSize: { width: 0, height: 0 },
   pGroups: {},
   options: DEFAULT_OPTIONS,
   mouse: initialMouseCursorObject,
-  dpi: window.innerWidth < 1000 ? window.devicePixelRatio || 1 : 1,
+  dpi:
+    hasWindow && window.innerWidth < 1000 ? window.devicePixelRatio || 1 : 1,
   lastDPIUpdate: new Date().getTime(),
 } as ParticleGlobalController;
+
+/** The particle engine controller (same object as the global `particles`). */
+export const particles: ParticleGlobalController = globalThis.particles;
+export default particles;
+
+export type {
+  ParticleGlobalController,
+  WrapperOptions,
+  OptionalWrapperOptions,
+  MouseInteractionTypes,
+  EdgeInteractionMethods,
+  ScrollInteractionTypes,
+} from "./types";
+export type { GroupAction, GroupIndividualAction } from "./types/groups";
+export type {
+  GroupInput,
+  ParticleInput,
+  ParticleTextInput,
+  ParticleImageInput,
+} from "./types/particleReader";
+export type { CanvasPointData } from "./canvasReader/canvasReading";

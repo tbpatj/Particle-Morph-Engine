@@ -1,0 +1,47 @@
+export interface MouseCursor {
+    x: number;
+    y: number;
+    lastX: number;
+    lastY: number;
+    dx: number;
+    dy: number;
+    magSqr: number;
+    mag: number;
+    nDx: number;
+    nDy: number;
+    scrollDX: number;
+    scrollDY: number;
+    scrollPosY: number;
+    mouseDrag: boolean;
+    leftMouseDown: boolean;
+    leftMouseUp: boolean;
+    leftClick: boolean;
+    rightMouseDown: boolean;
+    rightMouseUp: boolean;
+    rightClick: boolean;
+    lastRecordedTime: Date;
+    tx: number;
+    ty: number;
+}
+export declare const initialMouseCursorObject: {
+    x: number;
+    y: number;
+    lastX: number;
+    lastY: number;
+    dx: number;
+    dy: number;
+    magSqr: number;
+    mag: number;
+    nDx: number;
+    nDy: number;
+    scrollDX: number;
+    scrollDY: number;
+    scrollPosY: number;
+    leftMouseDown: boolean;
+    leftClick: boolean;
+    rightMouseDown: boolean;
+    rightClick: boolean;
+    lastRecordedTime: Date;
+    tx: number;
+    ty: number;
+};

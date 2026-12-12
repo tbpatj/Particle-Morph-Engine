@@ -1,16 +1,8 @@
 {
+  "extends": "./tsconfig.build.json",
   "compilerOptions": {
-    "module": "system",
-    "moduleResolution": "node",
-    "outFile": "./build/index.js",
-    "target": "ES6",
-    "sourceMap": false,
-    "allowJs": true,
-    "lib": ["es2017", "dom"],
-    "typeRoots": ["node_modules/@types"],
-    "esModuleInterop": true,
-    "skipLibCheck": true
+    "noEmit": true,
+    "emitDeclarationOnly": false
   },
-  "include": ["src/**/*.ts", "node_modules/@types", "src/global.d.ts"],
-  "exclude": [".git", "node_modules"]
+  "include": ["src/**/*.ts"]
 }
