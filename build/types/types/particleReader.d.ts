@@ -86,6 +86,11 @@ export interface GroupInput {
     scaleX?: string;
     scaleY?: string;
     radius?: number;
+    /**
+     * 0-1, how soft this group's particle edges are (0 crisp, 1 fully faded).
+     * Defaults to the global particleSoftness option
+     */
+    softness?: number;
     allocatedParticles?: number;
     group: number;
     action?: GroupAction;

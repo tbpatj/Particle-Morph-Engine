@@ -1,5 +1,6 @@
 import { DefaultedWrapperOptions } from "../../types";
 import { GLData } from "../../types/webgl";
+import { colorState, generateBaseColors } from "../../particles/color";
 
 export const getGLData = (
   width: number,
@@ -10,7 +11,7 @@ export const getGLData = (
   createVertexData(data);
   createOffsetVelocities(data, width, height, options.particleCount);
   createDestData(data, options.particleCount);
-  createColorDataWDest(data, options.particleCount);
+  createColorDataWDest(data, options);
   createRadiusData(data, options.particleCount);
   createLifetimeData(data, options.particleCount);
   return data;
@@ -38,27 +39,21 @@ const createDestData = (dataObj: GLData, instances: number) => {
   };
 };
 
-const createColorDataWDest = (dataObj: GLData, instances: number) => {
-  const color = new Float32Array(4 * instances);
-  const colorDest = new Float32Array(4 * instances);
-  for (let i = 0; i < instances * 4; i += 4) {
-    color[i] = 0;
-    color[i + 1] = 0;
-    color[i + 2] = 0;
-    color[i + 3] = 0.9;
-
-    colorDest[i] = 0;
-    colorDest[i + 1] = 0;
-    colorDest[i + 2] = 0;
-    colorDest[i + 3] = 0.4;
-  }
+const createColorDataWDest = (
+  dataObj: GLData,
+  options: DefaultedWrapperOptions
+) => {
+  const instances = options.particleCount;
+  //every particle starts at, and rests at, its base color
+  const base = generateBaseColors(instances, options);
+  colorState.base = base;
   dataObj.color = {
     instances,
-    data: color,
+    data: new Float32Array(base),
   };
   dataObj.dest_color = {
     instances,
-    data: colorDest,
+    data: new Float32Array(base),
   };
 };
 

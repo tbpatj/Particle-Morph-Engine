@@ -87,9 +87,51 @@ export interface OptionalWrapperOptions {
   lifetimeOffsetRng?: number;
   /** max amount of groups that can be used I have to allocate uniform space for this thats why it's fixed */
   maxGroups?: number;
+  /**
+   * the base color of particles that are not part of a group (any CSS color).
+   * Pass a list (e.g. ["#ffd1dc", "#c9e4ff"]) to give each particle a random
+   * color along the gradient the list forms. Defaults to "#000000".
+   * Change it while running with particles.setParticleColor()
+   */
+  particleColor?: string | string[];
+  /**
+   * 0-1, randomly lighten/darken each particle's base color by up to this
+   * amount for a subtle range of shades. Defaults to 0
+   */
+  particleColorVariance?: number;
+  /** 0-1, opacity of particles that are not part of a group. Defaults to 0.9 */
+  particleOpacity?: number;
+  /**
+   * 0-1, how soft the particle edges are. 0 is a crisp circle, 1 fades all the
+   * way from the center to the edge. Can be changed while running. Defaults to 0
+   */
+  particleSoftness?: number;
+  /** log internal debug messages to the console. Defaults to false */
+  debug?: boolean;
+  /**
+   * watch the frame rate for the first ~12 seconds after start() and, if it is
+   * too low, lower the dpi (below `degradeFps`) and finally stop the loop
+   * (below `disableFps`, once the dpi is already 1). Defaults to false
+   */
+  autoDegrade?: boolean;
+  /** with autoDegrade, lower the dpi by 0.25 (min 1) while fps is below this. Defaults to 35 */
+  degradeFps?: number;
+  /** with autoDegrade, stop the loop when fps is below this at dpi 1. Defaults to 30 */
+  disableFps?: number;
+  /** called about once a second with the measured frames per second */
+  onFps?: (fps: number) => void;
+  /** called when autoDegrade stops the loop because the device is too slow */
+  onAutoDisable?: () => void;
 }
 
-export interface DefaultedWrapperOptions {
+export interface DefaultedWrapperOptions
+  extends Pick<
+    OptionalWrapperOptions,
+    | "particleColor"
+    | "particleColorVariance"
+    | "particleOpacity"
+    | "particleSoftness"
+  > {
   resolutionPercent: number;
   mapParticlesToClosestPoint: boolean;
   particleCount: number;
@@ -187,18 +229,52 @@ export interface DPIAndFPS {
   /** options to set the device pixel ratio, by default finds the devices default pixel ratio if not sets to 1 */
   dpi: number;
   lastDPIUpdate: number;
+  /** the frames per second measured by the render loop (updated about once a second) */
   fps: number;
+  /** change the device pixel ratio the particles render at (no-op before init) */
   setDpi: (dpi: number) => void;
 }
 
+export interface ColorControl {
+  /**
+   * change the base color of the particles (one CSS color or a list forming a
+   * gradient range). Particles not in a group fade to it, group particles
+   * take it on when released. Uses the current particleColorVariance and
+   * particleOpacity options.
+   */
+  setParticleColor: (color: string | string[]) => void;
+}
+
 export interface WrapperControlFuncs {
-  /** start the loop for the particles */
+  /**
+   * start (or resume) the render loop. Calling it while the loop is already
+   * running does nothing. Calling it before init makes init start the loop.
+   */
   start: () => void;
+  /** pause the render loop. All GL state and groups are kept, call start() to resume */
+  stop: () => void;
+  /**
+   * Tear everything down: stop the loop, remove every event listener and the
+   * resize observer, free all WebGL resources, remove the two canvases and
+   * reset the state so init can be called again (on any container). Safe to
+   * call more than once, or before init.
+   */
+  destroy: () => void;
+  /**
+   * Whether this browser can run the engine (WebGL2 with transform feedback).
+   * Returns false during SSR (no window/document). Safe to call anywhere.
+   */
+  isSupported: () => boolean;
   /**
    * Initialize the particle system, it will create two canvas elements as children of the passed in div element. And initialize them with the proper functions to get the particle system started.
+   *
+   * If the engine is already initialized, init calls destroy() first and then
+   * initializes again, so canvases and listeners are never duplicated.
    * @param particleContainerId - the id of the div which will contain the particles
    * @param options - the options for the particle system, here is another location where you can override the default particle options
-   * @returns true if the particle system was able to be initialized, false if it was not able to be initialized. Odds are it will throw an error first if it can't
+   * @returns true on success. Returns false (and logs a console.warn) when it
+   * is called outside the browser, the container is not found, WebGL2 is not
+   * supported or the GL setup fails. Partial state is cleaned up in that case.
    */
   init: (
     particleContainerId: string,
@@ -219,4 +295,5 @@ export type ParticleGlobalController = ParticleController &
   Mouse &
   RenderLoop &
   DPIAndFPS &
+  ColorControl &
   Util;

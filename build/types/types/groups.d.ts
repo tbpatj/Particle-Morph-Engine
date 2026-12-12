@@ -58,6 +58,8 @@ export interface ParticleGroup extends StoredRange {
     rot: number;
     enabled: boolean;
     radius: number;
+    /** 0-1 edge softness for this group, undefined uses options.particleSoftness */
+    softness?: number;
     lifetime?: number;
     action?: GroupAction | GroupIndividualAction;
     hitbox: HitBox;

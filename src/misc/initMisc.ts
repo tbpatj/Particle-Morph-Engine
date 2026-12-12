@@ -1,49 +1,51 @@
-const adjustSize = () => {
-  if (!particles.glCE) return;
-  //TODO adjust the particles.glSize.width and particles.glSize.height to be the new size of the canvas by using the parent element
-  const parentElement = particles.glCE.parentElement;
-  if (parentElement) {
-    particles.glSize.width = parentElement.clientWidth;
-    particles.glSize.height = parentElement.clientHeight;
-  }
-  if (particles.gl && particles.glCE) {
-    particles.glCE.width = particles.glSize.width * particles.dpi;
-    particles.glCE.height = particles.glSize.height * particles.dpi;
-    particles.gl.viewport(
-      0,
-      0,
-      particles.glSize.width * particles.dpi,
-      particles.glSize.height * particles.dpi
-    );
-  }
-  if (particles.ctx && particles.readerCE) {
-    particles.readerCE.width = particles.glSize.width * particles.dpi;
-    particles.readerCE.height = particles.glSize.height * particles.dpi;
-    particles.readerSize.width = particles.readerCE.width;
-    particles.readerSize.height = particles.readerCE.height;
-  }
+import { resizeCanvases } from "../dpiAndFps/init";
+import { cancelFrame, requestFrame } from "../particles/loop";
+import { resetFpsSampling, runtime } from "../particles/state";
+
+const handleResize = () => {
+  resizeCanvases();
 };
 
-const handleWindowVisibility = (e: any) => {
-  if (particles.enabled) {
-    if (document.visibilityState === "visible") {
-      if (particles.glDeps) {
-        //update the last render time, that way it isn't like 20 seconds since last render and it doesn't move the particles all around the screen trying to compensate
-        particles.glDeps.lastRenderTime = performance.now();
-        particles.loop();
-      }
-    } else {
-      cancelAnimationFrame(particles.animFrameCBNum);
+const handleWindowVisibility = () => {
+  if (document.visibilityState === "visible") {
+    if (particles.enabled && particles.glDeps) {
+      //update the last render time, that way it isn't like 20 seconds since last render and it doesn't move the particles all around the screen trying to compensate
+      particles.glDeps.lastRenderTime = performance.now();
+      resetFpsSampling(false);
+      requestFrame();
     }
+  } else {
+    cancelFrame();
+    resetFpsSampling(false);
   }
 };
 
-export const initMisc = () => {
+// The page is being unloaded for real (not put in the back/forward cache), so
+// free the GL context. pagehide is used instead of beforeunload because
+// beforeunload can be cancelled and blocks the bfcache in some browsers.
+const handlePageHide = (e: PageTransitionEvent) => {
+  if (!e.persisted) particles.destroy();
+};
+
+export const initMisc = (container: HTMLElement) => {
   window.addEventListener("visibilitychange", handleWindowVisibility);
-  window.addEventListener("resize", adjustSize);
+  window.addEventListener("pagehide", handlePageHide);
+  if (typeof ResizeObserver !== "undefined") {
+    runtime.resizeObserver = new ResizeObserver(handleResize);
+    runtime.resizeObserver.observe(container);
+    runtime.usingWindowResize = false;
+  } else {
+    window.addEventListener("resize", handleResize);
+    runtime.usingWindowResize = true;
+  }
 };
 
 export const cleanUpMisc = () => {
-  window.removeEventListener("resize", adjustSize);
+  if (typeof window === "undefined") return;
+  runtime.resizeObserver?.disconnect();
+  runtime.resizeObserver = null;
+  window.removeEventListener("resize", handleResize);
+  runtime.usingWindowResize = false;
   window.removeEventListener("visibilitychange", handleWindowVisibility);
+  window.removeEventListener("pagehide", handlePageHide);
 };

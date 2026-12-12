@@ -26,7 +26,6 @@ export const PxPercStringToNumber = (
   operations = Parentheses(operations).layer;
   operations = AdjustFunctions(operations);
   if (calcIncluded) {
-    console.log("seperating div");
     operations = MulDivSeperation(operations);
   }
   const result = RunCalcOnLayer(operations, vertical, dpi ?? 1);

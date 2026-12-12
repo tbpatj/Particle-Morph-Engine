@@ -16,8 +16,8 @@ export const initCanvasReader = (
   //intialize the ctx context for rendering images and other things to the canvas
   const Ctx = canvasEl.getContext("2d", { willReadFrequently: true });
   particles.readerCE = canvasEl;
-  particles.readerCE.width = particles.glSize.width * particles.dpi;
-  particles.readerCE.height = particles.glSize.height * particles.dpi;
+  particles.readerCE.width = Math.max(1, Math.round(particles.glSize.width * particles.dpi));
+  particles.readerCE.height = Math.max(1, Math.round(particles.glSize.height * particles.dpi));
   particles.readerSize.width = canvasEl.width;
   particles.readerSize.height = canvasEl.height;
   //set up the actual ctx on our global object
@@ -106,8 +106,6 @@ export const initCanvasReader = (
       }
     }
   };
-
-  console.log("adding canvas reader input group function");
 
   particles.addInputGroup = addInputs;
 

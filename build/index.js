@@ -207,10 +207,7 @@ const $583868f53bf248a1$export$9e98694894af2b6c = (string, vertical, dpi)=>{
     const calcIncluded = operations.find((v)=>v === "calc");
     operations = $583868f53bf248a1$var$Parentheses(operations).layer;
     operations = $583868f53bf248a1$export$6b9d25511386687c(operations);
-    if (calcIncluded) {
-        console.log("seperating div");
-        operations = $583868f53bf248a1$var$MulDivSeperation(operations);
-    }
+    if (calcIncluded) operations = $583868f53bf248a1$var$MulDivSeperation(operations);
     const result = $583868f53bf248a1$var$RunCalcOnLayer(operations, vertical, dpi ?? 1);
     return result;
 // console.log(operations);
@@ -453,8 +450,8 @@ const $2d506a1eb9693f16$export$80c6a6d5389972de = (canvasEl)=>{
         willReadFrequently: true
     });
     particles.readerCE = canvasEl;
-    particles.readerCE.width = particles.glSize.width * particles.dpi;
-    particles.readerCE.height = particles.glSize.height * particles.dpi;
+    particles.readerCE.width = Math.max(1, Math.round(particles.glSize.width * particles.dpi));
+    particles.readerCE.height = Math.max(1, Math.round(particles.glSize.height * particles.dpi));
     particles.readerSize.width = canvasEl.width;
     particles.readerSize.height = canvasEl.height;
     //set up the actual ctx on our global object
@@ -498,31 +495,48 @@ const $2d506a1eb9693f16$export$80c6a6d5389972de = (canvasEl)=>{
             }
         }
     };
-    console.log("adding canvas reader input group function");
     particles.addInputGroup = addInputs;
     return true;
 };
 
 
+/** The default device pixel ratio used by init. Only call in the browser. */ const $ad628ca9a9afbe2a$export$202e8c78cd3591a5 = ()=>{
+    if (typeof window === "undefined") return 1;
+    return window.innerWidth < 1000 ? window.devicePixelRatio || 1 : 1;
+};
+const $ad628ca9a9afbe2a$export$3ff55ebb1fcf3dcd = ()=>{
+    const canvas = particles.glCE;
+    if (!canvas) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    // a detached or display:none container reports 0x0, keep the last size
+    if (width > 0 && height > 0) {
+        particles.glSize.width = width;
+        particles.glSize.height = height;
+    }
+    const dpi = particles.dpi;
+    const cW = Math.max(1, Math.round(particles.glSize.width * dpi));
+    const cH = Math.max(1, Math.round(particles.glSize.height * dpi));
+    if (canvas.width !== cW) canvas.width = cW;
+    if (canvas.height !== cH) canvas.height = cH;
+    if (particles.gl) particles.gl.viewport(0, 0, cW, cH);
+    if (particles.readerCE) {
+        particles.readerCE.width = cW;
+        particles.readerCE.height = cH;
+        particles.readerSize.width = cW;
+        particles.readerSize.height = cH;
+    }
+};
+const $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1 = (dpi)=>{
+    if (!particles.glCE || !(dpi > 0)) return;
+    if (dpi !== particles.dpi) {
+        particles.dpi = dpi;
+        particles.lastDPIUpdate = Date.now();
+    }
+    $ad628ca9a9afbe2a$export$3ff55ebb1fcf3dcd();
+};
 const $ad628ca9a9afbe2a$export$ae13f218d77f4aa5 = ()=>{
-    const setDPI = (dpi)=>{
-        if (!particles?.glCE) return;
-        const parentElement = particles.glCE.parentElement;
-        if (parentElement) {
-            particles.glSize.width = parentElement.clientWidth;
-            particles.glSize.height = parentElement.clientHeight;
-        }
-        if (particles.gl && particles.glCE) {
-            particles.glCE.width = particles.glSize.width * dpi;
-            particles.glCE.height = particles.glSize.height * dpi;
-            particles.gl.viewport(0, 0, particles.glSize.width * dpi, particles.glSize.height * dpi);
-            if (dpi !== particles.dpi) {
-                particles.dpi = dpi;
-                particles.lastDPIUpdate = new Date().getTime();
-            }
-        }
-    };
-    particles.setDpi = setDPI;
+    particles.setDpi = $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1;
 };
 
 
@@ -667,6 +681,183 @@ const $a7283a29703e99ff$export$68a8a9dfa699b192 = (inputs)=>{
 };
 
 
+const $66e1e1235678bf33$export$f3b5caa4a00c3279 = 50;
+const $66e1e1235678bf33$export$51605c39c230c251 = 50000;
+const $66e1e1235678bf33$export$503ac9bfa7c5b1a5 = 500;
+const $66e1e1235678bf33$export$74c9c08f3b99908b = 0.5;
+const $66e1e1235678bf33$export$7d7bb43632a67c08 = false;
+const $66e1e1235678bf33$export$51efc29cf0e38b8e = true;
+const $66e1e1235678bf33$export$487aef396aa81c49 = 10000;
+const $66e1e1235678bf33$export$5cb3add2e48bc41c = 10;
+const $66e1e1235678bf33$export$9d590174a2f0e0cc = "drag";
+const $66e1e1235678bf33$export$e60d2b4fcd97fa8f = "orbit";
+const $66e1e1235678bf33$export$7d2d298d1912af8d = 10000;
+const $66e1e1235678bf33$export$e1b79dea9cd2cacf = 0.003;
+const $66e1e1235678bf33$export$5f1debfa778f9e72 = "teleport";
+const $66e1e1235678bf33$export$f5a0f96f49718453 = 0.8;
+const $66e1e1235678bf33$export$ce10ae0621aa613f = true;
+const $66e1e1235678bf33$export$22786881a418d7e5 = "scrollY";
+const $66e1e1235678bf33$export$6ea01257f58c7a8a = 10;
+const $66e1e1235678bf33$export$9b952a292e69455b = 10;
+const $66e1e1235678bf33$export$9b8ce2844372256d = "#000000";
+const $66e1e1235678bf33$export$6d3c7fa4b8f2e120 = 0;
+const $66e1e1235678bf33$export$276804d5d441103e = 0.9;
+const $66e1e1235678bf33$export$1eb07ba37244564f = 0;
+const $66e1e1235678bf33$export$e5da889f5e2165e1 = false;
+const $66e1e1235678bf33$export$c24acc32779098d3 = false;
+const $66e1e1235678bf33$export$514c4e4cfd3a4547 = 35;
+const $66e1e1235678bf33$export$52eb63233baffca7 = 30;
+const $66e1e1235678bf33$export$93ca5d3f8675ae4c = {
+    resolutionPercent: $66e1e1235678bf33$export$f3b5caa4a00c3279,
+    particleCount: $66e1e1235678bf33$export$51605c39c230c251,
+    backgroundParticleCount: $66e1e1235678bf33$export$503ac9bfa7c5b1a5,
+    mapParticlesToClosestPoint: $66e1e1235678bf33$export$7d7bb43632a67c08,
+    prtclDstRng: $66e1e1235678bf33$export$74c9c08f3b99908b,
+    usePreciseMouseDetection: $66e1e1235678bf33$export$51efc29cf0e38b8e,
+    mouseInteractionFieldDistance: $66e1e1235678bf33$export$487aef396aa81c49,
+    mouseInteractionFieldIntensity: $66e1e1235678bf33$export$5cb3add2e48bc41c,
+    edgeInteractionType: $66e1e1235678bf33$export$5f1debfa778f9e72,
+    mouseInteractionType: $66e1e1235678bf33$export$9d590174a2f0e0cc,
+    mouseClickInteractionFieldDistance: $66e1e1235678bf33$export$7d2d298d1912af8d,
+    mouseClickInteractionFieldIntensity: $66e1e1235678bf33$export$e1b79dea9cd2cacf,
+    mouseClickInteractionType: $66e1e1235678bf33$export$e60d2b4fcd97fa8f,
+    edgeRestitution: $66e1e1235678bf33$export$f5a0f96f49718453,
+    useParticleQueue: $66e1e1235678bf33$export$ce10ae0621aa613f,
+    particleScrollType: $66e1e1235678bf33$export$22786881a418d7e5,
+    lifetimeOffsetRng: $66e1e1235678bf33$export$6ea01257f58c7a8a,
+    maxGroups: $66e1e1235678bf33$export$9b952a292e69455b,
+    particleColor: $66e1e1235678bf33$export$9b8ce2844372256d,
+    particleColorVariance: $66e1e1235678bf33$export$6d3c7fa4b8f2e120,
+    particleOpacity: $66e1e1235678bf33$export$276804d5d441103e,
+    particleSoftness: $66e1e1235678bf33$export$1eb07ba37244564f,
+    debug: $66e1e1235678bf33$export$e5da889f5e2165e1,
+    autoDegrade: $66e1e1235678bf33$export$c24acc32779098d3,
+    degradeFps: $66e1e1235678bf33$export$514c4e4cfd3a4547,
+    disableFps: $66e1e1235678bf33$export$52eb63233baffca7
+};
+
+
+
+/** Logs only when `particles.options.debug` is true. */ const $d7134a20e23d11a0$export$140d7860bc6d1e6e = (...args)=>{
+    if (globalThis.particles?.options?.debug) console.log("[particles]", ...args);
+};
+const $d7134a20e23d11a0$export$c106dd0671a0fc2d = (...args)=>{
+    console.warn("[particles]", ...args);
+};
+
+
+let $f4aa26b1343435f7$var$parseCtx = null;
+const $f4aa26b1343435f7$export$6e865ea70d7724f = (color)=>{
+    if (!$f4aa26b1343435f7$var$parseCtx && typeof document !== "undefined") $f4aa26b1343435f7$var$parseCtx = document.createElement("canvas").getContext("2d");
+    const ctx = $f4aa26b1343435f7$var$parseCtx;
+    if (!ctx) return [
+        0,
+        0,
+        0,
+        1
+    ];
+    // an invalid color leaves fillStyle unchanged, so reset it to a sentinel first
+    ctx.fillStyle = "#000000";
+    ctx.fillStyle = color;
+    const style = String(ctx.fillStyle);
+    if (typeof CSS !== "undefined" && CSS.supports && !CSS.supports("color", color)) (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)(`Could not parse particle color "${color}", using black.`);
+    if (style.startsWith("#")) {
+        const n = parseInt(style.slice(1, 7), 16);
+        return [
+            (n >> 16 & 255) / 255,
+            (n >> 8 & 255) / 255,
+            (n & 255) / 255,
+            1
+        ];
+    }
+    const parts = style.match(/[\d.]+/g)?.map(Number) ?? [
+        0,
+        0,
+        0,
+        1
+    ];
+    return [
+        parts[0] / 255,
+        parts[1] / 255,
+        parts[2] / 255,
+        parts[3] ?? 1
+    ];
+};
+const $f4aa26b1343435f7$var$clamp01 = (n)=>n < 0 ? 0 : n > 1 ? 1 : n;
+const $f4aa26b1343435f7$export$a8ca3a1c9c961581 = (count, options)=>{
+    const input = options.particleColor ?? (0, $66e1e1235678bf33$export$9b8ce2844372256d);
+    const list = (Array.isArray(input) ? input : [
+        input
+    ]).filter(Boolean);
+    const stops = (list.length ? list : [
+        (0, $66e1e1235678bf33$export$9b8ce2844372256d)
+    ]).map($f4aa26b1343435f7$export$6e865ea70d7724f);
+    const variance = $f4aa26b1343435f7$var$clamp01(options.particleColorVariance ?? 0);
+    const opacity = $f4aa26b1343435f7$var$clamp01(options.particleOpacity ?? 0.9);
+    const out = new Float32Array(count * 4);
+    for(let i = 0; i < count; i++){
+        let c = stops[0];
+        if (stops.length > 1) {
+            const t = Math.random() * (stops.length - 1);
+            const s = Math.min(Math.floor(t), stops.length - 2);
+            const f = t - s;
+            const a = stops[s];
+            const b = stops[s + 1];
+            c = [
+                a[0] + (b[0] - a[0]) * f,
+                a[1] + (b[1] - a[1]) * f,
+                a[2] + (b[2] - a[2]) * f,
+                a[3] + (b[3] - a[3]) * f
+            ];
+        }
+        // shift toward white (positive) or black (negative) to keep the hue
+        const shift = variance ? (Math.random() * 2 - 1) * variance : 0;
+        const o = i * 4;
+        for(let ch = 0; ch < 3; ch++)out[o + ch] = $f4aa26b1343435f7$var$clamp01(shift >= 0 ? c[ch] + (1 - c[ch]) * shift : c[ch] * (1 + shift));
+        out[o + 3] = c[3] * opacity;
+    }
+    return out;
+};
+const $f4aa26b1343435f7$export$6455c5aaf1d731c3 = {
+    base: null
+};
+const $f4aa26b1343435f7$export$d11f6074e68ef68e = ()=>{
+    const gl = particles.gl;
+    const deps = particles.glDeps;
+    const base = $f4aa26b1343435f7$export$6455c5aaf1d731c3.base;
+    if (!gl || !deps || !base) return;
+    const count = base.length / 4;
+    const used = new Uint8Array(count);
+    const ranges = (0, $fc8d352d0f6fe693$export$5756766be247d04a)(Object.keys(particles.pGroups).map(Number), particles.pGroups);
+    for (const r of ranges)for(let i = Math.max(0, r.startIndx); i < Math.min(count, r.endIndx); i++)used[i] = 1;
+    const write = (start, end)=>{
+        for (const name of [
+            "dest_color0",
+            "dest_color1"
+        ]){
+            gl.bindBuffer(gl.ARRAY_BUFFER, deps.buffers[name].buffer);
+            gl.bufferSubData(gl.ARRAY_BUFFER, start * 16, base, start * 4, (end - start) * 4);
+        }
+    };
+    let runStart = -1;
+    for(let i = 0; i <= count; i++){
+        const free = i < count && !used[i];
+        if (free && runStart < 0) runStart = i;
+        else if (!free && runStart >= 0) {
+            write(runStart, i);
+            runStart = -1;
+        }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+};
+const $f4aa26b1343435f7$export$a84195d18e286453 = (color)=>{
+    particles.options.particleColor = color;
+    if (!particles.glDeps || !$f4aa26b1343435f7$export$6455c5aaf1d731c3.base) return;
+    $f4aa26b1343435f7$export$6455c5aaf1d731c3.base = $f4aa26b1343435f7$export$a8ca3a1c9c961581($f4aa26b1343435f7$export$6455c5aaf1d731c3.base.length / 4, particles.options);
+    $f4aa26b1343435f7$export$d11f6074e68ef68e();
+};
+
+
 const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
     const disableGroups = (groupIds)=>{
         for(const indx in groupIds){
@@ -682,7 +873,7 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
     };
     const setGroupLifetime = (groupIds, lifetime, offset)=>{
         if (particles.gl && particles.glDeps) {
-            const ranges = (0, $fc8d352d0f6fe693$export$5756766be247d04a)(groupIds, particles.pGroups);
+            const ranges = (0, $fc8d352d0f6fe693$export$5756766be247d04a)(groupIds, particles.pGroups).filter((range)=>range.startIndx >= 0 && range.endIndx > range.startIndx);
             const rOffset = offset ?? particles.options.lifetimeOffsetRng;
             for(const i in ranges){
                 const range = ranges[i];
@@ -704,9 +895,42 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
             }
         }
     };
-    const deleteAllGroups = (useLifetime)=>{
-        if (useLifetime) //just set every possible group's lifetime to 0 so they fade away
-        setGroupLifetime(new Array(particles.options.maxGroups).map((v, i)=>i), 0);
+    /**
+   * Remove every group.
+   * - useLifetime true: set each group's lifetime to 0 so its particles fade
+   *   out; the render loop removes the groups once their lifetime runs out.
+   * - otherwise: remove the groups right away and release their particles
+   *   (their destination group is reset so they are no longer drawn).
+   */ const deleteAllGroups = (useLifetime)=>{
+        const groupIds = Object.keys(particles.pGroups).map(Number);
+        if (groupIds.length === 0) return;
+        if (useLifetime && particles.gl && particles.glDeps) {
+            setGroupLifetime(groupIds, 0);
+            return;
+        }
+        if (particles.gl && particles.glDeps) {
+            const gl = particles.gl;
+            for (const id of groupIds){
+                const group = particles.pGroups[id];
+                const amountOfParticles = group.endIndx - group.startIndx;
+                if (amountOfParticles <= 0) continue;
+                //dest z of -1 means "no group"
+                const dest = new Float32Array(amountOfParticles * 3);
+                for(let i = 2; i < dest.length; i += 3)dest[i] = -1;
+                const gsbdp = {
+                    gl: gl,
+                    deps: particles.glDeps,
+                    startIndx: group.startIndx,
+                    amountOfParticles: amountOfParticles
+                };
+                (0, $fc8d352d0f6fe693$export$b43e6018b4251d8)(gsbdp, "dest", dest, 3);
+                (0, $fc8d352d0f6fe693$export$b43e6018b4251d8)(gsbdp, "lifetime", new Float32Array(amountOfParticles).fill(-1), 1);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        }
+        for (const id of groupIds)delete particles.pGroups[id];
+        //released particles fade back to their base color
+        (0, $f4aa26b1343435f7$export$d11f6074e68ef68e)();
     };
     const addFromPoints = (pointData, gInput)=>{
         if (particles.gl && particles.glDeps && particles.pGroups) {
@@ -781,6 +1005,7 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
                     action: gInput?.action,
                     enabled: gInput?.enabled ?? true,
                     radius: gInput?.radius ?? 6,
+                    softness: gInput?.softness,
                     hitbox: hitbox,
                     held: false,
                     dragging: false,
@@ -805,658 +1030,8 @@ const $126fd708e5e23de5$export$98a5a3f45f7b7cf2 = ()=>{
 };
 
 
-const $cc24cbbbc91d1555$var$adjustSize = ()=>{
-    if (!particles.glCE) return;
-    //TODO adjust the particles.glSize.width and particles.glSize.height to be the new size of the canvas by using the parent element
-    const parentElement = particles.glCE.parentElement;
-    if (parentElement) {
-        particles.glSize.width = parentElement.clientWidth;
-        particles.glSize.height = parentElement.clientHeight;
-    }
-    if (particles.gl && particles.glCE) {
-        particles.glCE.width = particles.glSize.width * particles.dpi;
-        particles.glCE.height = particles.glSize.height * particles.dpi;
-        particles.gl.viewport(0, 0, particles.glSize.width * particles.dpi, particles.glSize.height * particles.dpi);
-    }
-    if (particles.ctx && particles.readerCE) {
-        particles.readerCE.width = particles.glSize.width * particles.dpi;
-        particles.readerCE.height = particles.glSize.height * particles.dpi;
-        particles.readerSize.width = particles.readerCE.width;
-        particles.readerSize.height = particles.readerCE.height;
-    }
-};
-const $cc24cbbbc91d1555$var$handleWindowVisibility = (e)=>{
-    if (particles.enabled) {
-        if (document.visibilityState === "visible") {
-            if (particles.glDeps) {
-                //update the last render time, that way it isn't like 20 seconds since last render and it doesn't move the particles all around the screen trying to compensate
-                particles.glDeps.lastRenderTime = performance.now();
-                particles.loop();
-            }
-        } else cancelAnimationFrame(particles.animFrameCBNum);
-    }
-};
-const $cc24cbbbc91d1555$export$67fe4b7c347780bf = ()=>{
-    window.addEventListener("visibilitychange", $cc24cbbbc91d1555$var$handleWindowVisibility);
-    window.addEventListener("resize", $cc24cbbbc91d1555$var$adjustSize);
-};
-const $cc24cbbbc91d1555$export$8b60ad1407aa78d4 = ()=>{
-    window.removeEventListener("resize", $cc24cbbbc91d1555$var$adjustSize);
-    window.removeEventListener("visibilitychange", $cc24cbbbc91d1555$var$handleWindowVisibility);
-};
 
 
-const $88bff86d8d358884$export$4436b5a83ca0ea9a = (gl, deps)=>{
-    // gl.deleteBuffer(deps.buffers)
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
-    console.log(deps);
-    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
-    for(const name in deps.tfbs){
-        const tfb = deps.tfbs[name].tfb;
-        gl.deleteTransformFeedback(tfb);
-    }
-    for(const name in deps.buffers){
-        const buffer = deps.buffers[name];
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer.buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, 1, buffer.drawType);
-        gl.deleteBuffer(buffer.buffer);
-    }
-    gl.bindVertexArray(null);
-    for(const name in deps.vaos){
-        const vao = deps.vaos[name];
-        gl.deleteVertexArray(vao.vao);
-    }
-    gl.useProgram(null);
-    for(const name in deps.programs){
-        const program = deps.vaos[name];
-        gl.deleteProgram(program);
-    }
-    for(const name in deps.data){
-        const data = deps.data[name];
-        delete deps.data[name];
-    }
-};
-
-
-const $3a3990dbd643726f$export$d7038d569a79a421 = (canvas)=>{
-    const gl = canvas.getContext("webgl2") || canvas.getContext("experimental-webgl");
-    if (gl) //this sets up the clip space
-    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-    return gl;
-};
-
-
-const $15e8ca4a30af05be$export$6a8b948c2f92957b = (options)=>{
-    return `#version 300 es
-  precision mediump float;
-  // in vec2 v_texcoord;
-  in vec4 v_color;
-  // in float v_rad;
-  out vec4 outColor;
-  
-  // float circle(in vec2 st, in float radius) {
-  //   vec2 dist = st - vec2(0.5);
-  //   return 1.0 - smoothstep(
-  //      radius - (radius * 0.01),
-  //      radius + (radius * 0.01),
-  //      dot(dist, dist) * 4.0);
-  // }
-  
-  // void main() {
-  //   if (circle(v_texcoord, v_rad) < 0.5) {
-  //     discard;
-  //   }
-  //   outColor = v_color;
-  // }
-
-
-  void main() {
-    vec2 delta = gl_PointCoord - vec2(0.5,0.5);
-    float lenSqr = abs(dot(delta,delta));
-    float a = smoothstep(0.25,0.24,lenSqr);
-      outColor = v_color * a;
-    }
-    `;
-};
-
-
-const $99dde75c5cb671d5$var$drag = 0.985;
-const $99dde75c5cb671d5$var$destDrag = 0.93;
-const $99dde75c5cb671d5$var$destIntensity = 200.1;
-const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
-    const lfOff = options.lifetimeOffsetRng + 0.1;
-    const maxGroups = options.maxGroups;
-    return `#version 300 es
-  //setup the input variables
-  layout(location=0) in vec2 vert_pos;
-  layout(location=1) in vec4 offset_vel; //offset is x,y. Velocity is z,w
-  layout(location=2) in vec3 dest; // x,y are position coords, z is a group definition, so -1 is no group. 0 can be a group defined later on... etc
-  layout(location=3) in vec4 color;
-  layout(location=4) in vec4 dest_color;
-  layout(location=5) in float radius; //x is radius, y is lifetime
-  layout(location=6) in float lifetime;
-  
-  //uniforms
-  uniform vec2 u_resolution;
-  uniform vec4 mpc; //  mousePosChange   - x=mousePos,y=mousePosY, z=mouseDX, w=mouseDY
-  uniform vec4 md; //   mouseData        - x=lastMousePos, y=lastMousePosY,z = normalizedX,w = normalizedY
-  uniform vec4 md2;//   mouseData2       - x=mouseMag, y = mouseMagSqrd, z=mouseDown
-  uniform vec4 additional_opts;//   mouseData2       - x=click_interaction_type, y = edgeInteractionType
-  uniform vec2 scroll;
-  uniform vec4 interaction_props; // mouse interaction props  - x=interactionDis, y=interactionIntensity
-  uniform float u_matrices[${maxGroups * 9}];
-  uniform int group_actions[${maxGroups}];
-  uniform float group_rads[${maxGroups}];
-  uniform float u_time;
-  uniform float dpi;
-
-  uniform float dt; 
-
-  //transform feedbacks
-  out vec4 v_offset_vel;
-  out vec4 v_p_color;
-  out float v_radius;
-  out float v_lifetime;
-
-  //fragment shader outputs
-  out vec4 v_color;
-
-  highp float random(vec2 co) {
-    highp float a = 12.9898;
-    highp float b = 78.233;
-    highp float c = 43758.5453;
-    highp float dt = dot(co.xy,vec2(a,b));
-    highp float sn = mod(dt,3.14);
-    return fract(sin(sn) * c);
-  }
-  
-  void main() {
-
-
-// --------------- MOUSE COLLISION ----------------
-
-    //initialize needed varaibles
-    vec2 new_vel = vec2(offset_vel.z,offset_vel.w);
-    vec2 new_pos = vec2(offset_vel.x,offset_vel.y);
-    float new_rad = radius;
-    vec4 new_color = vec4(color);
-    float velMag = dot(new_vel,new_vel);
-        //initialize closest point by default as the lastMousePos
-    vec2 closestPoint = vec2(md.x,md.y);
-    vec2 p2pos = vec2(0,0);
-    float dis = -1.0;
-    float new_lifetime = lifetime;
-    //MAKE NOTE OF THIS WHICH CARRIES TO THE COLLISION RESPONSE
-    //check if the mouse button is not being clicked
-    if(md2.z <= 0.5){
-      //check if the magnitude of the mouse velocity is equal to zero, if so lets use a different quicker method to figure out the distance.
-      if(md2.x != 0.0){
-            //get the vector from the last mouse pos to the current particle position
-        vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
-
-            //take the dot product of the mouse velocity vector and the vector from the last mouse pos to the current particle position
-        float projMag = (mpc.z * mToP.x + mpc.w * mToP.y) / md2.x;
-            //make sure that the projected point is within the bounds of the mouse vector
-        projMag = clamp(projMag,0.0,md2.x);
-
-            //get the new closest point by completing the projection then offseting the vector into the world space.
-        closestPoint = vec2(md.z * projMag + md.x,md.w * projMag + md.y);
-        p2pos = vec2(closestPoint.x - offset_vel.x, closestPoint.y - offset_vel.y);
-        dis = dot(p2pos, p2pos);
-      
-      }
-
-      // ---------------------- COLLISION RESPONSE ----------------------
-      if (dis < interaction_props.x && dis != -1.0) {
-        float vDotM = (new_vel.x * mpc.z + new_vel.y * mpc.w) / dis;
-        if (dis < 1000.0) dis = 1000.0;
-        if (velMag < md2.y || (vDotM < 0.01 && md2.y > 10.0)) {
-          float dx = mpc.z - offset_vel.z;
-          float dy = mpc.w - offset_vel.w;
-          new_vel.x += dx / (dis / interaction_props.y);
-          new_vel.y += dy / (dis / interaction_props.y);
-        }
-      }
-    } else if(md2.z == 1.0){
-      // vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
-      // dis = dot(mToP, mToP);
-      //get the vector from the last mouse pos to the current particle position
-      vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
-
-      //take the dot product of the mouse velocity vector and the vector from the last mouse pos to the current particle position
-      float projMag = (mpc.z * mToP.x + mpc.w * mToP.y) / md2.x;
-      //make sure that the projected point is within the bounds of the mouse vector
-      projMag = clamp(projMag,0.0,md2.x);
-
-      //get the new closest point by completing the projection then offseting the vector into the world space.
-      closestPoint = vec2(md.z * projMag + md.x,md.w * projMag + md.y);
-      p2pos = vec2(closestPoint.x - offset_vel.x, closestPoint.y - offset_vel.y);
-      dis = dot(p2pos, p2pos);
-
-      if (dis < interaction_props.z) {
-        if(additional_opts.x == 0.0){
-          new_vel.x += mToP.x * (1.0 - dis / interaction_props.z) * interaction_props.w;
-          new_vel.y += mToP.y * (1.0 - dis / interaction_props.z) * interaction_props.w;
-        } else {
-          new_vel.x -= (mToP.x) / max(dis,1.0) * interaction_props.w;
-          new_vel.y -= (mToP.y) / max(dis,1.0) * interaction_props.w;
-        }
-      }
-    }
-// ---------------------- EDGE DETECTION ----------------------
-  if(additional_opts.y == 0.0){
-   if(dest.z < 0.0){
-      if(offset_vel.x < 0.0 - (radius * 2.0)) {
-        new_pos.x = u_resolution.x + radius * 4.0 + new_pos.x;
-        float rand = random(vec2(gl_InstanceID,u_time));
-        new_pos.y = clamp(rand * u_resolution.y,0.0,u_resolution.y);
-      }
-      if(offset_vel.x > u_resolution.x + radius * 2.0 ) {
-        new_pos.x = new_pos.x - (u_resolution.x + radius * 4.0);
-        float rand = random(vec2(gl_InstanceID,u_time));
-        new_pos.y = clamp(rand * u_resolution.y,0.0,u_resolution.y);
-      }
-      if(offset_vel.y > u_resolution.y + radius * 2.0 ) {
-        new_pos.y = new_pos.y - (u_resolution.y + radius * 4.0);
-        float rand = random(vec2(gl_InstanceID,u_time));
-        new_pos.x = clamp(rand * u_resolution.x,0.0,u_resolution.x);
-      }
-      if(offset_vel.y < 0.0 - (radius * 2.0)) {
-        new_pos.y = new_pos.y + (u_resolution.y + radius * 4.0);
-        float rand = random(vec2(gl_InstanceID,u_time));
-        new_pos.x = clamp(rand * u_resolution.x,0.0,u_resolution.x);
-      }
-    } 
-  } else if(additional_opts.y == 1.0 || additional_opts.y == 2.0){
-    if(offset_vel.x < 0.0 + (radius * 2.0)) {
-      new_pos.x = 0.0 + radius * 2.0;
-      new_vel.x = additional_opts.y == 2.0 ? new_vel.x * -1.0 : 0.0;
-    }
-    if(offset_vel.y < 0.0 + (radius * 2.0)) {
-      new_pos.y = 0.0 + radius * 2.0;
-      new_vel.y = additional_opts.y == 2.0 ? new_vel.y * -1.0 : 0.0;;
-    }
-    if(offset_vel.x > u_resolution.x - radius * 2.0) {
-      new_pos.x = u_resolution.x - radius * 2.0;
-      new_vel.x = additional_opts.y == 2.0 ? new_vel.x * -1.0 : 0.0;;
-    }
-    if(offset_vel.y > u_resolution.y - radius * 2.0) {
-      new_pos.y = u_resolution.y - radius * 2.0;
-      new_vel.y = additional_opts.y == 2.0 ? new_vel.y * -1.0 : 0.0;;
-    }
-  }
-
-// ---------------------- DRAG ----------------------
-    if (velMag > 0.02) {
-      new_vel.x *= ${$99dde75c5cb671d5$var$drag};
-      new_vel.y *= ${$99dde75c5cb671d5$var$drag};
-    }
-
-// ---------------------- PARTICLE DESTINATIONS ----------------------
-    //if the particle is assigned a group get its current position to it's new one
-    if(dest.z >= 0.0){
-      int g_i = int(dest.z);
-      int indx = g_i * 9;
-      int action = group_actions[g_i];
-      float group_rad = group_rads[g_i];
-      if(action != -2){
-        mat3 u_matrix = mat3(u_matrices[indx],u_matrices[indx + 1],u_matrices[indx + 2], u_matrices[indx + 3], u_matrices[indx + 4], u_matrices[indx + 5], u_matrices[indx + 6], u_matrices[indx + 7], u_matrices[indx + 8]);
-        
-        vec2 proj_dest = (u_matrix * vec3(dest.x,dest.y, 1)).xy;
-        if(action == 0){
-          vec2 toDest = vec2(proj_dest.x - offset_vel.x, proj_dest.y - offset_vel.y);
-          toDest /= ${$99dde75c5cb671d5$var$destIntensity};
-          new_vel.x = (new_vel.x + toDest.x * clamp(dt,0.0,2.0)) * ${$99dde75c5cb671d5$var$destDrag};
-          new_vel.y = (new_vel.y + toDest.y * clamp(dt,0.0,2.0)) * ${$99dde75c5cb671d5$var$destDrag};
-
-          vec4 to_color = vec4(dest_color - color) / 10.0;
-          new_color = vec4(new_color + to_color);
-
-          float to_rad = (group_rad - new_rad) / 10.0;
-          new_rad = new_rad + to_rad;
-          
-          //moving destination
-        }
-        else if(action == 1) {
-          new_pos.x = proj_dest.x;
-          new_pos.y = proj_dest.y;
-        }else if(action == 2){
-          new_pos.x = proj_dest.x;
-          new_pos.y = proj_dest.y;
-          new_rad = group_rad;
-        } else if(action == 3){
-          new_rad = group_rad;
-        }
-      }
-    } else {
-      new_pos.y = new_pos.y + scroll.y * radius;
-    }
-// ---------------------- LIFETIME ----------------------
-    if(new_lifetime > 0.999){
-      new_lifetime = new_lifetime - 1.0;
-    } else if(new_lifetime > -0.999){
-      new_lifetime = 0.0;
-      if(new_rad > 0.0){
-        new_rad -= 1.0;
-      } else {
-        new_rad = 0.0;
-      }
-    }
-    // if(new_lifetime > -0.999 && new_lifetime < 0.99999 && new_rad > -0.999 && new_rad < 0.22222){}
-//---------------- CLIP SPACE ----------------
-    vec2 zeroToOne = vec2(new_pos.x / u_resolution.x, new_pos.y / u_resolution.y);
-    vec2 zeroToTwo = zeroToOne * 2.0;
-    vec2 clipSpace = vec2(zeroToTwo.x - 1.0, zeroToTwo.y - 1.0);
-
-// --------------- OUTPUTS ---------------
-    gl_Position = vec4(clipSpace*vec2(1,-1), 0, 1) + vec4(vert_pos.x,vert_pos.y,0,0);
-    v_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
-    //make sure to not return a negative here or else it breaks on some devices
-    gl_PointSize = max(new_rad,0.0) * dpi;
-
-    //Transform feedbacks
-    v_offset_vel = vec4(new_pos.x + new_vel.x * dt,new_pos.y + new_vel.y * dt,new_vel.x,new_vel.y);
-    v_p_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
-    v_radius = new_rad;
-    v_lifetime = new_lifetime;
-
-  }
-    `;
-};
-
-
-const $dac313f5efd752a9$export$ec5db564352962b = (gl, buffers, data, VAO, nameExtension)=>{
-    let vertexAttribArray = 0;
-    //create buffer function
-    const createBuffer = (name, numComponents, drawType, divisor)=>{
-        //create and bind the buffer with it's data and attribs
-        //TODO make sure we can create the buffer when a vbo is bound.
-        const buffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, data[name].data, drawType);
-        gl.vertexAttribPointer(vertexAttribArray, numComponents, gl.FLOAT, false, 0, 0);
-        gl.enableVertexAttribArray(vertexAttribArray);
-        //enable a divisor for instanced geometry
-        if (divisor) gl.vertexAttribDivisor(vertexAttribArray, divisor);
-        if (buffer) {
-            buffers[name + nameExtension] = {
-                buffer: buffer,
-                numComponents: numComponents,
-                attribLoc: vertexAttribArray,
-                divisor: divisor,
-                drawType: drawType,
-                type: "Float32Array",
-                associatedProgram: "particles",
-                associatedVAO: VAO.name
-            };
-            //add the buffer into the current vao
-            VAO.buffers.push(name + nameExtension);
-        }
-        vertexAttribArray++;
-    };
-    //create the buffers
-    createBuffer("verts", 2, gl.STATIC_DRAW);
-    createBuffer("offset_vels", 4, gl.DYNAMIC_COPY, 1);
-    createBuffer("dest", 3, gl.DYNAMIC_COPY, 1);
-    createBuffer("color", 4, gl.DYNAMIC_COPY, 1);
-    createBuffer("dest_color", 4, gl.DYNAMIC_COPY, 1);
-    createBuffer("radius", 1, gl.DYNAMIC_COPY, 1);
-    createBuffer("lifetime", 1, gl.DYNAMIC_COPY, 1);
-    //unbind the buffers
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
-};
-
-
-const $3adc5cdc6f1b732b$export$719578037a5e3556 = (width, height, options)=>{
-    const data = {};
-    $3adc5cdc6f1b732b$var$createVertexData(data);
-    $3adc5cdc6f1b732b$var$createOffsetVelocities(data, width, height, options.particleCount);
-    $3adc5cdc6f1b732b$var$createDestData(data, options.particleCount);
-    $3adc5cdc6f1b732b$var$createColorDataWDest(data, options.particleCount);
-    $3adc5cdc6f1b732b$var$createRadiusData(data, options.particleCount);
-    $3adc5cdc6f1b732b$var$createLifetimeData(data, options.particleCount);
-    return data;
-};
-const $3adc5cdc6f1b732b$var$createVertexData = (dataObj)=>{
-    const verts = new Float32Array([
-        0,
-        -0.01
-    ]);
-    //dividing by 2 because that's the kind of vec it is a vec2
-    dataObj["verts"] = {
-        instances: verts.length / 2,
-        data: verts
-    };
-};
-const $3adc5cdc6f1b732b$var$createDestData = (dataObj, instances)=>{
-    const dest = new Float32Array(3 * instances);
-    for(let i = 0; i < instances * 3; i += 3){
-        dest[i] = 0;
-        dest[i + 1] = 0;
-        dest[i + 2] = -1; //the third index defines what group the particle belongs to
-    }
-    dataObj.dest = {
-        instances: instances,
-        data: dest
-    };
-};
-const $3adc5cdc6f1b732b$var$createColorDataWDest = (dataObj, instances)=>{
-    const color = new Float32Array(4 * instances);
-    const colorDest = new Float32Array(4 * instances);
-    for(let i = 0; i < instances * 4; i += 4){
-        color[i] = 0;
-        color[i + 1] = 0;
-        color[i + 2] = 0;
-        color[i + 3] = 0.9;
-        colorDest[i] = 0;
-        colorDest[i + 1] = 0;
-        colorDest[i + 2] = 0;
-        colorDest[i + 3] = 0.4;
-    }
-    dataObj.color = {
-        instances: instances,
-        data: color
-    };
-    dataObj.dest_color = {
-        instances: instances,
-        data: colorDest
-    };
-};
-const $3adc5cdc6f1b732b$var$createRadiusData = (data, instances)=>{
-    const radius = new Float32Array(instances);
-    for(let i = 0; i < instances; i++)radius[i] = i / 4 < 1000 ? Math.random() * 2 + 1 : 0; //radius
-    data.radius = {
-        instances: instances,
-        data: radius
-    };
-};
-const $3adc5cdc6f1b732b$var$createLifetimeData = (data, instances)=>{
-    const lifetime = new Float32Array(instances);
-    for(let i = 0; i < instances; i++)lifetime[i] = -1; //lifetime
-    data.lifetime = {
-        instances: instances,
-        data: lifetime
-    };
-};
-const $3adc5cdc6f1b732b$var$createOffsetVelocities = (dataObj, width, height, instances)=>{
-    //technically we don't need to initialize these arrays... but we will for now
-    const offset_vels = new Float32Array(4 * instances);
-    for(let i = 0; i < instances * 4; i += 4){
-        const option = Math.round(Math.random() * 3);
-        offset_vels[i] = Math.random() * width; //x-offset
-        offset_vels[i + 1] = Math.random() * height; //y-offset
-        offset_vels[i + 2] = Math.random() * 0.2 - 0.1;
-        offset_vels[i + 3] = Math.random() * 0.2 - 0.1;
-    // offset_vels[i] = 0; //x-offset
-    // offset_vels[i + 1] = 0; //y-offset
-    // offset_vels[i + 2] = 0;
-    // offset_vels[i + 3] = 0;
-    // if (option === 0) offset_vels[i] = Math.random() * width;
-    // if (option === 1) {
-    //   offset_vels[i] = width;
-    //   offset_vels[i + 1] = Math.random() * height;
-    // }
-    // if (option === 2) offset_vels[i + 1] = Math.random() * height;
-    // if (option === 3) {
-    //   offset_vels[i] = Math.random() * width;
-    //   offset_vels[i + 1] = height;
-    // }
-    }
-    dataObj.offset_vels = {
-        instances: instances,
-        data: offset_vels
-    };
-};
-
-
-const $de131427e7eab385$export$327d24a04cd0dc17 = (gl, vShader, fShader, transformVaryings)=>{
-    const program = gl.createProgram();
-    if (program) {
-        gl.attachShader(program, vShader);
-        gl.attachShader(program, fShader);
-        if (transformVaryings) gl.transformFeedbackVaryings(program, transformVaryings, gl.SEPARATE_ATTRIBS);
-        gl.linkProgram(program);
-        const success = gl.getProgramParameter(program, gl.LINK_STATUS);
-        if (success) return program;
-    }
-    if (program) console.log(gl.getProgramInfoLog(program));
-    gl.deleteProgram(program);
-    return null;
-};
-
-
-const $dcb3bf2d2892ee26$export$1750aa77609e1fb = (gl, type, source)=>{
-    const shader = gl.createShader(type);
-    if (shader) {
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        const success = gl.getShaderParameter(shader, gl.COMPILE_STATUS);
-        if (success) return shader;
-    }
-    if (shader) console.log(gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-};
-
-
-const $88cbfcbbe0092e2b$export$6435946297662bf9 = (gl, tfbs, buffers, vao, nameExtension)=>{
-    const tfb = gl.createTransformFeedback();
-    let tfbPointer = 0;
-    const addBufferToTFB = (name)=>{
-        gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, tfbPointer, buffers[name].buffer);
-        tfbPointer++;
-    };
-    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfb);
-    addBufferToTFB("offset_vels" + nameExtension);
-    addBufferToTFB("color" + nameExtension);
-    addBufferToTFB("radius" + nameExtension);
-    addBufferToTFB("lifetime" + nameExtension);
-    if (tfb) {
-        tfbs["tfb" + nameExtension] = {
-            tfb: tfb,
-            associatedProgram: "particles",
-            associatedVAO: vao.name
-        };
-        vao.tfbs.push("tfb" + nameExtension);
-    }
-};
-
-
-const $a311ba6c7cd7715b$export$15b5ce5fc6765dda = (gl, program, options)=>{
-    const uniforms = {};
-    const addUniform = (name, type, initialData)=>{
-        const uniformLoc = gl.getUniformLocation(program, name);
-        if (uniformLoc) uniforms[name] = {
-            loc: uniformLoc,
-            type: type,
-            associatedProgram: "particles"
-        };
-        else console.error(`Could not find uniform location for ${name}`, uniformLoc);
-    };
-    //--------- find uniform locations ------------
-    addUniform("mpc", "4f");
-    addUniform("md", "4f");
-    addUniform("md2", "4f");
-    addUniform("additional_opts", "4f");
-    addUniform("scroll", "2f");
-    addUniform("interaction_props", "4f");
-    addUniform("u_resolution", "2f");
-    addUniform("dt", "f");
-    addUniform("u_matrices", "1fv");
-    addUniform("group_actions", "1iv");
-    addUniform("group_rads", "1fv");
-    addUniform("u_time", "1f");
-    addUniform("dpi", "1f");
-    return uniforms;
-};
-
-
-const $a8968bfef4c2ee9c$export$4494167e2ac2e123 = (gl, vaos, name, bind = true)=>{
-    const vao = gl.createVertexArray();
-    if (vao) vaos[name] = {
-        vao: vao,
-        associatedProgram: "particles",
-        tfbs: [],
-        buffers: [],
-        name: name
-    };
-    if (bind) gl.bindVertexArray(vao);
-};
-
-
-const $8c1f25d3c9c75a43$export$7be957360bb71a13 = (gl, options, width, height)=>{
-    //initialize the shaders
-    const vs = (0, $99dde75c5cb671d5$export$e053446e67b15e98)(options);
-    const vShader = (0, $dcb3bf2d2892ee26$export$1750aa77609e1fb)(gl, gl.VERTEX_SHADER, vs);
-    const fs = (0, $15e8ca4a30af05be$export$6a8b948c2f92957b)(options);
-    const fShader = (0, $dcb3bf2d2892ee26$export$1750aa77609e1fb)(gl, gl.FRAGMENT_SHADER, fs);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (vShader && fShader) {
-        //initialize the program with the shaders
-        const program = (0, $de131427e7eab385$export$327d24a04cd0dc17)(gl, vShader, fShader, [
-            "v_offset_vel",
-            "v_p_color",
-            "v_radius",
-            "v_lifetime"
-        ]);
-        if (program) {
-            const vaos = {};
-            const buffers = {};
-            const tfbs = {};
-            const data = (0, $3adc5cdc6f1b732b$export$719578037a5e3556)(width, height, options);
-            for(let i = 0; i < 2; i++){
-                //create vao
-                (0, $a8968bfef4c2ee9c$export$4494167e2ac2e123)(gl, vaos, `vao${i}`);
-                (0, $dac313f5efd752a9$export$ec5db564352962b)(gl, buffers, data, vaos[`vao${i}`], `${i}`);
-                (0, $88cbfcbbe0092e2b$export$6435946297662bf9)(gl, tfbs, buffers, vaos[`vao${i}`], `${i}`);
-                //unbind the vertex array object
-                gl.bindVertexArray(null);
-            }
-            const uniforms = (0, $a311ba6c7cd7715b$export$15b5ce5fc6765dda)(gl, program, options);
-            const programs = {
-                particles: {
-                    program: program
-                }
-            };
-            //test for updating some buffer data
-            gl.useProgram(program);
-            const deps = {
-                programs: programs,
-                buffers: buffers,
-                vaos: vaos,
-                tfbs: tfbs,
-                data: data,
-                uniforms: uniforms,
-                currentVAO: 0,
-                lastRenderTime: performance.now()
-            };
-            return deps;
-        }
-    }
-    return null;
-};
 
 
 const $1eaae447be454f5d$export$bcc055cbeafc94cf = (mouse)=>{
@@ -1644,6 +1219,28 @@ const $ad050ad3226050a5$export$d8a83fc4206582ff = (matrix, key, group, mouse, xP
 };
 
 
+/**
+ * Internal runtime state that is not part of the public controller. Everything
+ * here is reset by `destroy()`, so `init()` always starts from a clean slate.
+ */ const $dded3f9244f2489e$export$874fd8712028ad21 = {
+    container: null,
+    resizeObserver: null,
+    usingWindowResize: false,
+    rafId: 0,
+    cursorOverClickable: false,
+    fps: {
+        frames: 0,
+        sampleStart: 0,
+        samples: 0
+    }
+};
+const $dded3f9244f2489e$export$75792103f5539cc3 = (resetSamples)=>{
+    $dded3f9244f2489e$export$874fd8712028ad21.fps.frames = 0;
+    $dded3f9244f2489e$export$874fd8712028ad21.fps.sampleStart = 0;
+    if (resetSamples) $dded3f9244f2489e$export$874fd8712028ad21.fps.samples = 0;
+};
+
+
 
 
 const $84744fd683c40cf5$var$getNewAttribute = (val, groupVal, actionVal, type, mode, range)=>{
@@ -1782,9 +1379,12 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
     let matrices = new Array(options.maxGroups * 9).fill(0);
     const uniformActions = new Array(options.maxGroups).fill(0);
     const groupRads = new Array(options.maxGroups).fill(0);
+    //-1 means "use the global softness"
+    const groupSoftness = new Array(options.maxGroups).fill(-1);
     let usedParticles = 0;
     let cursorOverClickable = false;
     for(const key in groupKeys){
+        if (particles.glDeps !== deps) break;
         const groupIndx = groupKeys[key];
         const group = groups[groupIndx];
         const { xPos: xPos, yPos: yPos, rot: rot, scaleX: scaleX, scaleY: scaleY, uniformAction: uniformAction, radius: radius } = (0, $84744fd683c40cf5$export$405d30a0f40971da)(group, width, height);
@@ -1800,6 +1400,7 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
         uniformActions[Number(groupIndx)] = group.enabled ? uniformAction : -2;
         usedParticles = Math.max(usedParticles, group.endIndx);
         groupRads[Number(groupIndx)] = radius;
+        if (typeof group.softness === "number") groupSoftness[Number(groupIndx)] = Math.min(1, Math.max(0, group.softness));
         if (group?.onDrag && group.dragging) group.onDrag({
             ...group.lastMouseEvent,
             mouse: structuredClone(mouse),
@@ -1863,12 +1464,19 @@ const $d7430f7965e36a83$export$bb02d42927c12121 = (gl, deps, groups, width, heig
         if (group.lifetime && group?.lifetime > 0) group.lifetime -= 1;
         else if (group.lifetime !== undefined && group.lifetime <= 0) delete groups[groupIndx];
     }
-    if (cursorOverClickable) document.body.style.cursor = "pointer";
-    else document.body.style.cursor = "default";
+    //a group callback may have called destroy() (or re-init), stop touching gl
+    if (particles.glDeps !== deps) return 0;
+    //only touch the page cursor when hovering changes, and hand it back to the
+    //page's own css (instead of forcing "default") when leaving a group
+    if (cursorOverClickable !== (0, $dded3f9244f2489e$export$874fd8712028ad21).cursorOverClickable) {
+        (0, $dded3f9244f2489e$export$874fd8712028ad21).cursorOverClickable = cursorOverClickable;
+        document.body.style.cursor = cursorOverClickable ? "pointer" : "";
+    }
     // gl.uniform1fv(uniforms.u.loc, matrices);
     gl.uniform1fv(uniforms.u_matrices.loc, matrices);
     gl.uniform1iv(uniforms.group_actions.loc, uniformActions);
     gl.uniform1fv(uniforms.group_rads.loc, groupRads);
+    gl.uniform1fv(uniforms.group_softness.loc, groupSoftness);
     return Math.max(usedParticles - options.backgroundParticleCount, 0);
 };
 
@@ -1890,6 +1498,8 @@ const $bf6531cc100f87f6$export$2c7c73aa854b0614 = (gl, deps, options, mouse, wid
     gl.uniform4f(uniforms.md2.loc, mouse.mag, mouse.magSqr, mouse.leftMouseDown ? 1.0 : 0.0, 0.0);
     gl.uniform1f(uniforms.u_time.loc, performance.now());
     gl.uniform1f(uniforms.dpi.loc, dpi);
+    const softness = options.particleSoftness ?? 0;
+    gl.uniform1f(uniforms.u_softness.loc, softness < 0 ? 0 : softness > 1 ? 1 : softness);
     gl.uniform2f(uniforms.scroll.loc, mouse.scrollDX, mouse.scrollDY / 7);
     const interactionType = options.mouseClickInteractionType === "push" ? 0.0 : options.mouseClickInteractionType === "orbit" ? 1.0 : 2.0;
     const edgeInteractionType = options.edgeInteractionType === "bounce" ? 2.0 : options.edgeInteractionType === "teleport" ? 0.0 : 0.0;
@@ -1900,7 +1510,8 @@ const $bf6531cc100f87f6$export$2c7c73aa854b0614 = (gl, deps, options, mouse, wid
     gl.uniform2f(uniforms.u_resolution.loc, width, height);
     gl.uniform1f(uniforms.dt.loc, deltaTime / 10);
     const groupPrtcleCnt = (0, $d7430f7965e36a83$export$bb02d42927c12121)(gl, deps, groups, width, height, options, mouse);
-    // console.log(gl.canvas.width);
+    //a group callback may have called destroy() (or re-init) during updateGroups
+    if (particles.glDeps !== deps) return;
     gl.beginTransformFeedback(gl.POINTS);
     gl.drawArraysInstanced(gl.POINTS, 0, 1, options.backgroundParticleCount + groupPrtcleCnt);
     gl.endTransformFeedback();
@@ -1911,36 +1522,787 @@ const $bf6531cc100f87f6$export$2c7c73aa854b0614 = (gl, deps, options, mouse, wid
 };
 
 
+
+/** auto-degrade only looks at the 1s fps samples in this range after start */ const $22d6767a383fe0d9$var$AUTO_DEGRADE_FIRST_SAMPLE = 3;
+const $22d6767a383fe0d9$var$AUTO_DEGRADE_LAST_SAMPLE = 12;
+const $22d6767a383fe0d9$export$19cbaff31b61951e = ()=>{
+    if ((0, $dded3f9244f2489e$export$874fd8712028ad21).rafId || typeof requestAnimationFrame === "undefined") return;
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).rafId = requestAnimationFrame($22d6767a383fe0d9$var$tick);
+    particles.animFrameCBNum = (0, $dded3f9244f2489e$export$874fd8712028ad21).rafId;
+};
+const $22d6767a383fe0d9$export$ec99c0ef4978dccb = ()=>{
+    if ((0, $dded3f9244f2489e$export$874fd8712028ad21).rafId && typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame((0, $dded3f9244f2489e$export$874fd8712028ad21).rafId);
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).rafId = 0;
+    particles.animFrameCBNum = 0;
+};
+const $22d6767a383fe0d9$var$tick = ()=>{
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).rafId = 0;
+    $22d6767a383fe0d9$export$f9ef67375ddc185();
+};
+const $22d6767a383fe0d9$export$42369a38bcfedcf5 = ()=>{
+    particles.enabled = true;
+    // before init: remember that start was requested, init starts the loop
+    if (!particles.ready) return;
+    if ((0, $dded3f9244f2489e$export$874fd8712028ad21).rafId) return;
+    if (particles.glDeps) particles.glDeps.lastRenderTime = performance.now();
+    (0, $dded3f9244f2489e$export$75792103f5539cc3)(true);
+    $22d6767a383fe0d9$export$f9ef67375ddc185();
+};
+const $22d6767a383fe0d9$export$b8807798937ecb34 = ()=>{
+    particles.enabled = false;
+    $22d6767a383fe0d9$export$ec99c0ef4978dccb();
+    (0, $dded3f9244f2489e$export$75792103f5539cc3)(false);
+};
+const $22d6767a383fe0d9$var$updateFps = ()=>{
+    const now = performance.now();
+    const fpsState = (0, $dded3f9244f2489e$export$874fd8712028ad21).fps;
+    if (!fpsState.sampleStart) {
+        fpsState.sampleStart = now;
+        fpsState.frames = 0;
+        return;
+    }
+    fpsState.frames++;
+    const elapsed = now - fpsState.sampleStart;
+    if (elapsed < 1000) return;
+    const fps = fpsState.frames * 1000 / elapsed;
+    fpsState.frames = 0;
+    fpsState.sampleStart = now;
+    fpsState.samples++;
+    particles.fps = fps;
+    const options = particles.options;
+    options.onFps?.(fps);
+    if (!options.autoDegrade || fpsState.samples < $22d6767a383fe0d9$var$AUTO_DEGRADE_FIRST_SAMPLE || fpsState.samples > $22d6767a383fe0d9$var$AUTO_DEGRADE_LAST_SAMPLE) return;
+    const disableFps = options.disableFps ?? (0, $66e1e1235678bf33$export$52eb63233baffca7);
+    const degradeFps = options.degradeFps ?? (0, $66e1e1235678bf33$export$514c4e4cfd3a4547);
+    if (fps < disableFps) {
+        if (particles.dpi > 1) {
+            // try the cheapest resolution once before giving up
+            (0, $d7134a20e23d11a0$export$140d7860bc6d1e6e)(`fps ${fps.toFixed(1)} < ${disableFps}, dropping dpi to 1`);
+            (0, $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1)(1);
+        } else {
+            (0, $d7134a20e23d11a0$export$140d7860bc6d1e6e)(`fps ${fps.toFixed(1)} < ${disableFps}, stopping`);
+            $22d6767a383fe0d9$export$b8807798937ecb34();
+            options.onAutoDisable?.();
+        }
+    } else if (fps < degradeFps && particles.dpi > 1 && Date.now() - particles.lastDPIUpdate > 1000) {
+        const dpi = Math.max(1, particles.dpi - 0.25);
+        (0, $d7134a20e23d11a0$export$140d7860bc6d1e6e)(`fps ${fps.toFixed(1)} < ${degradeFps}, lowering dpi to ${dpi}`);
+        (0, $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1)(dpi);
+    }
+};
 const $22d6767a383fe0d9$export$f9ef67375ddc185 = ()=>{
     (0, $1eaae447be454f5d$export$bcc055cbeafc94cf)(particles.mouse);
-    const curTime = new Date().getTime();
-    //fps stuff
-    // const timeSinceStart = curTime - fpsRef.current.timeStart;
-    // if (timeSinceStart > 3000 && timeSinceStart < 12000 && controllerRef) {
-    //   if (
-    //     fpsRef.current.fps < 35 &&
-    //     dpiRef.current.dpi > 1 &&
-    //     curTime - dpiRef.current.lastUpdate > 1000
-    //   ) {
-    //     dpiRef.current.dpi = dpiRef.current.dpi - 0.25;
-    //     dpiRef.current.lastUpdate = curTime;
-    //     setDpi(dpiRef.current.dpi);
-    //   }
-    //   if (fpsRef.current.fps < 30) {
-    //     setEnabled(false);
-    //     cancelAnimationFrame(animationRef.current);
-    //     if (glRef.current && glDepsRef.current) {
-    //       cleanUpGL(glRef.current, glDepsRef.current);
-    //     }
-    //     return;
-    //   }
-    // }
     //render and update here
     if (particles.gl && particles.glDeps) (0, $bf6531cc100f87f6$export$2c7c73aa854b0614)(particles.gl, particles.glDeps, particles.options, particles.mouse, particles.glCE?.offsetWidth ?? particles.glSize.width, particles.glCE?.offsetHeight ?? particles.glSize.height, particles.pGroups, particles.dpi);
     particles.mouse.scrollDY = 0;
-    // updateFPS();
     (0, $1eaae447be454f5d$export$31401a4d76061686)(particles.mouse);
-    if (particles.enabled) particles.animFrameCBNum = requestAnimationFrame($22d6767a383fe0d9$export$f9ef67375ddc185);
+    $22d6767a383fe0d9$var$updateFps();
+    if (particles.enabled) $22d6767a383fe0d9$export$19cbaff31b61951e();
+};
+
+
+
+const $cc24cbbbc91d1555$var$handleResize = ()=>{
+    (0, $ad628ca9a9afbe2a$export$3ff55ebb1fcf3dcd)();
+};
+const $cc24cbbbc91d1555$var$handleWindowVisibility = ()=>{
+    if (document.visibilityState === "visible") {
+        if (particles.enabled && particles.glDeps) {
+            //update the last render time, that way it isn't like 20 seconds since last render and it doesn't move the particles all around the screen trying to compensate
+            particles.glDeps.lastRenderTime = performance.now();
+            (0, $dded3f9244f2489e$export$75792103f5539cc3)(false);
+            (0, $22d6767a383fe0d9$export$19cbaff31b61951e)();
+        }
+    } else {
+        (0, $22d6767a383fe0d9$export$ec99c0ef4978dccb)();
+        (0, $dded3f9244f2489e$export$75792103f5539cc3)(false);
+    }
+};
+// The page is being unloaded for real (not put in the back/forward cache), so
+// free the GL context. pagehide is used instead of beforeunload because
+// beforeunload can be cancelled and blocks the bfcache in some browsers.
+const $cc24cbbbc91d1555$var$handlePageHide = (e)=>{
+    if (!e.persisted) particles.destroy();
+};
+const $cc24cbbbc91d1555$export$67fe4b7c347780bf = (container)=>{
+    window.addEventListener("visibilitychange", $cc24cbbbc91d1555$var$handleWindowVisibility);
+    window.addEventListener("pagehide", $cc24cbbbc91d1555$var$handlePageHide);
+    if (typeof ResizeObserver !== "undefined") {
+        (0, $dded3f9244f2489e$export$874fd8712028ad21).resizeObserver = new ResizeObserver($cc24cbbbc91d1555$var$handleResize);
+        (0, $dded3f9244f2489e$export$874fd8712028ad21).resizeObserver.observe(container);
+        (0, $dded3f9244f2489e$export$874fd8712028ad21).usingWindowResize = false;
+    } else {
+        window.addEventListener("resize", $cc24cbbbc91d1555$var$handleResize);
+        (0, $dded3f9244f2489e$export$874fd8712028ad21).usingWindowResize = true;
+    }
+};
+const $cc24cbbbc91d1555$export$8b60ad1407aa78d4 = ()=>{
+    if (typeof window === "undefined") return;
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).resizeObserver?.disconnect();
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).resizeObserver = null;
+    window.removeEventListener("resize", $cc24cbbbc91d1555$var$handleResize);
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).usingWindowResize = false;
+    window.removeEventListener("visibilitychange", $cc24cbbbc91d1555$var$handleWindowVisibility);
+    window.removeEventListener("pagehide", $cc24cbbbc91d1555$var$handlePageHide);
+};
+
+
+
+
+const $88bff86d8d358884$export$4436b5a83ca0ea9a = (gl, deps)=>{
+    if (!gl.isContextLost()) {
+        gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+        gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+        gl.useProgram(null);
+    }
+    for(const name in deps.tfbs)gl.deleteTransformFeedback(deps.tfbs[name].tfb);
+    for(const name in deps.vaos)gl.deleteVertexArray(deps.vaos[name].vao);
+    for(const name in deps.buffers)gl.deleteBuffer(deps.buffers[name].buffer);
+    for(const name in deps.programs){
+        const program = deps.programs[name].program;
+        // shaders are flagged for deletion after linking, detaching frees them
+        for (const shader of gl.getAttachedShaders(program) ?? []){
+            gl.detachShader(program, shader);
+            gl.deleteShader(shader);
+        }
+        gl.deleteProgram(program);
+    }
+    for (const key of [
+        "tfbs",
+        "vaos",
+        "buffers",
+        "programs",
+        "data",
+        "uniforms"
+    ]){
+        const obj = deps[key];
+        for(const name in obj)delete obj[name];
+    }
+};
+
+
+const $3a3990dbd643726f$export$d7038d569a79a421 = (canvas)=>{
+    // WebGL2 only: the engine relies on transform feedback, so there is no
+    // WebGL1 fallback.
+    const gl = canvas.getContext("webgl2");
+    if (gl) //this sets up the clip space
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    return gl;
+};
+
+
+const $15e8ca4a30af05be$export$6a8b948c2f92957b = (options)=>{
+    return `#version 300 es
+  precision mediump float;
+  // in vec2 v_texcoord;
+  in vec4 v_color;
+  // in float v_rad;
+  out vec4 outColor;
+  
+  // float circle(in vec2 st, in float radius) {
+  //   vec2 dist = st - vec2(0.5);
+  //   return 1.0 - smoothstep(
+  //      radius - (radius * 0.01),
+  //      radius + (radius * 0.01),
+  //      dot(dist, dist) * 4.0);
+  // }
+  
+  // void main() {
+  //   if (circle(v_texcoord, v_rad) < 0.5) {
+  //     discard;
+  //   }
+  //   outColor = v_color;
+  // }
+
+
+  // 0 = crisp edge, 1 = fades from the center all the way to the edge
+  // (the group's softness, or the global one, picked in the vertex shader)
+  in float v_softness;
+
+  void main() {
+    // 0 at the center of the point, 1 at its edge
+    float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
+    float inner = clamp(1.0 - v_softness, 0.0, 0.98);
+    float a = 1.0 - smoothstep(inner, 1.0, d);
+    // the blend func expects premultiplied alpha
+    outColor = vec4(v_color.rgb * v_color.a, v_color.a) * a;
+  }
+    `;
+};
+
+
+const $99dde75c5cb671d5$var$drag = 0.985;
+const $99dde75c5cb671d5$var$destDrag = 0.93;
+const $99dde75c5cb671d5$var$destIntensity = 200.1;
+const $99dde75c5cb671d5$export$e053446e67b15e98 = (options)=>{
+    const lfOff = options.lifetimeOffsetRng + 0.1;
+    const maxGroups = options.maxGroups;
+    return `#version 300 es
+  //setup the input variables
+  layout(location=0) in vec2 vert_pos;
+  layout(location=1) in vec4 offset_vel; //offset is x,y. Velocity is z,w
+  layout(location=2) in vec3 dest; // x,y are position coords, z is a group definition, so -1 is no group. 0 can be a group defined later on... etc
+  layout(location=3) in vec4 color;
+  layout(location=4) in vec4 dest_color;
+  layout(location=5) in float radius; //x is radius, y is lifetime
+  layout(location=6) in float lifetime;
+  
+  //uniforms
+  uniform vec2 u_resolution;
+  uniform vec4 mpc; //  mousePosChange   - x=mousePos,y=mousePosY, z=mouseDX, w=mouseDY
+  uniform vec4 md; //   mouseData        - x=lastMousePos, y=lastMousePosY,z = normalizedX,w = normalizedY
+  uniform vec4 md2;//   mouseData2       - x=mouseMag, y = mouseMagSqrd, z=mouseDown
+  uniform vec4 additional_opts;//   mouseData2       - x=click_interaction_type, y = edgeInteractionType
+  uniform vec2 scroll;
+  uniform vec4 interaction_props; // mouse interaction props  - x=interactionDis, y=interactionIntensity
+  uniform float u_matrices[${maxGroups * 9}];
+  uniform int group_actions[${maxGroups}];
+  uniform float group_rads[${maxGroups}];
+  uniform float group_softness[${maxGroups}]; // -1 = use u_softness
+  uniform float u_softness;
+  uniform float u_time;
+  uniform float dpi;
+
+  uniform float dt; 
+
+  //transform feedbacks
+  out vec4 v_offset_vel;
+  out vec4 v_p_color;
+  out float v_radius;
+  out float v_lifetime;
+
+  //fragment shader outputs
+  out vec4 v_color;
+  out float v_softness;
+
+  highp float random(vec2 co) {
+    highp float a = 12.9898;
+    highp float b = 78.233;
+    highp float c = 43758.5453;
+    highp float dt = dot(co.xy,vec2(a,b));
+    highp float sn = mod(dt,3.14);
+    return fract(sin(sn) * c);
+  }
+  
+  void main() {
+
+
+// --------------- MOUSE COLLISION ----------------
+
+    //initialize needed varaibles
+    vec2 new_vel = vec2(offset_vel.z,offset_vel.w);
+    vec2 new_pos = vec2(offset_vel.x,offset_vel.y);
+    float new_rad = radius;
+    vec4 new_color = vec4(color);
+    float velMag = dot(new_vel,new_vel);
+        //initialize closest point by default as the lastMousePos
+    vec2 closestPoint = vec2(md.x,md.y);
+    vec2 p2pos = vec2(0,0);
+    float dis = -1.0;
+    float new_lifetime = lifetime;
+    //MAKE NOTE OF THIS WHICH CARRIES TO THE COLLISION RESPONSE
+    //check if the mouse button is not being clicked
+    if(md2.z <= 0.5){
+      //check if the magnitude of the mouse velocity is equal to zero, if so lets use a different quicker method to figure out the distance.
+      if(md2.x != 0.0){
+            //get the vector from the last mouse pos to the current particle position
+        vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
+
+            //take the dot product of the mouse velocity vector and the vector from the last mouse pos to the current particle position
+        float projMag = (mpc.z * mToP.x + mpc.w * mToP.y) / md2.x;
+            //make sure that the projected point is within the bounds of the mouse vector
+        projMag = clamp(projMag,0.0,md2.x);
+
+            //get the new closest point by completing the projection then offseting the vector into the world space.
+        closestPoint = vec2(md.z * projMag + md.x,md.w * projMag + md.y);
+        p2pos = vec2(closestPoint.x - offset_vel.x, closestPoint.y - offset_vel.y);
+        dis = dot(p2pos, p2pos);
+      
+      }
+
+      // ---------------------- COLLISION RESPONSE ----------------------
+      if (dis < interaction_props.x && dis != -1.0) {
+        float vDotM = (new_vel.x * mpc.z + new_vel.y * mpc.w) / dis;
+        if (dis < 1000.0) dis = 1000.0;
+        if (velMag < md2.y || (vDotM < 0.01 && md2.y > 10.0)) {
+          float dx = mpc.z - offset_vel.z;
+          float dy = mpc.w - offset_vel.w;
+          new_vel.x += dx / (dis / interaction_props.y);
+          new_vel.y += dy / (dis / interaction_props.y);
+        }
+      }
+    } else if(md2.z == 1.0){
+      // vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
+      // dis = dot(mToP, mToP);
+      //get the vector from the last mouse pos to the current particle position
+      vec2 mToP = vec2(offset_vel.x - md.x, offset_vel.y - md.y);
+
+      //take the dot product of the mouse velocity vector and the vector from the last mouse pos to the current particle position
+      float projMag = (mpc.z * mToP.x + mpc.w * mToP.y) / md2.x;
+      //make sure that the projected point is within the bounds of the mouse vector
+      projMag = clamp(projMag,0.0,md2.x);
+
+      //get the new closest point by completing the projection then offseting the vector into the world space.
+      closestPoint = vec2(md.z * projMag + md.x,md.w * projMag + md.y);
+      p2pos = vec2(closestPoint.x - offset_vel.x, closestPoint.y - offset_vel.y);
+      dis = dot(p2pos, p2pos);
+
+      if (dis < interaction_props.z) {
+        if(additional_opts.x == 0.0){
+          new_vel.x += mToP.x * (1.0 - dis / interaction_props.z) * interaction_props.w;
+          new_vel.y += mToP.y * (1.0 - dis / interaction_props.z) * interaction_props.w;
+        } else {
+          new_vel.x -= (mToP.x) / max(dis,1.0) * interaction_props.w;
+          new_vel.y -= (mToP.y) / max(dis,1.0) * interaction_props.w;
+        }
+      }
+    }
+// ---------------------- EDGE DETECTION ----------------------
+  if(additional_opts.y == 0.0){
+   if(dest.z < 0.0){
+      if(offset_vel.x < 0.0 - (radius * 2.0)) {
+        new_pos.x = u_resolution.x + radius * 4.0 + new_pos.x;
+        float rand = random(vec2(gl_InstanceID,u_time));
+        new_pos.y = clamp(rand * u_resolution.y,0.0,u_resolution.y);
+      }
+      if(offset_vel.x > u_resolution.x + radius * 2.0 ) {
+        new_pos.x = new_pos.x - (u_resolution.x + radius * 4.0);
+        float rand = random(vec2(gl_InstanceID,u_time));
+        new_pos.y = clamp(rand * u_resolution.y,0.0,u_resolution.y);
+      }
+      if(offset_vel.y > u_resolution.y + radius * 2.0 ) {
+        new_pos.y = new_pos.y - (u_resolution.y + radius * 4.0);
+        float rand = random(vec2(gl_InstanceID,u_time));
+        new_pos.x = clamp(rand * u_resolution.x,0.0,u_resolution.x);
+      }
+      if(offset_vel.y < 0.0 - (radius * 2.0)) {
+        new_pos.y = new_pos.y + (u_resolution.y + radius * 4.0);
+        float rand = random(vec2(gl_InstanceID,u_time));
+        new_pos.x = clamp(rand * u_resolution.x,0.0,u_resolution.x);
+      }
+    } 
+  } else if(additional_opts.y == 1.0 || additional_opts.y == 2.0){
+    if(offset_vel.x < 0.0 + (radius * 2.0)) {
+      new_pos.x = 0.0 + radius * 2.0;
+      new_vel.x = additional_opts.y == 2.0 ? new_vel.x * -1.0 : 0.0;
+    }
+    if(offset_vel.y < 0.0 + (radius * 2.0)) {
+      new_pos.y = 0.0 + radius * 2.0;
+      new_vel.y = additional_opts.y == 2.0 ? new_vel.y * -1.0 : 0.0;;
+    }
+    if(offset_vel.x > u_resolution.x - radius * 2.0) {
+      new_pos.x = u_resolution.x - radius * 2.0;
+      new_vel.x = additional_opts.y == 2.0 ? new_vel.x * -1.0 : 0.0;;
+    }
+    if(offset_vel.y > u_resolution.y - radius * 2.0) {
+      new_pos.y = u_resolution.y - radius * 2.0;
+      new_vel.y = additional_opts.y == 2.0 ? new_vel.y * -1.0 : 0.0;;
+    }
+  }
+
+// ---------------------- DRAG ----------------------
+    if (velMag > 0.02) {
+      new_vel.x *= ${$99dde75c5cb671d5$var$drag};
+      new_vel.y *= ${$99dde75c5cb671d5$var$drag};
+    }
+
+// ---------------------- PARTICLE DESTINATIONS ----------------------
+    //if the particle is assigned a group get its current position to it's new one
+    if(dest.z >= 0.0){
+      int g_i = int(dest.z);
+      int indx = g_i * 9;
+      int action = group_actions[g_i];
+      float group_rad = group_rads[g_i];
+      if(action != -2){
+        mat3 u_matrix = mat3(u_matrices[indx],u_matrices[indx + 1],u_matrices[indx + 2], u_matrices[indx + 3], u_matrices[indx + 4], u_matrices[indx + 5], u_matrices[indx + 6], u_matrices[indx + 7], u_matrices[indx + 8]);
+        
+        vec2 proj_dest = (u_matrix * vec3(dest.x,dest.y, 1)).xy;
+        if(action == 0){
+          vec2 toDest = vec2(proj_dest.x - offset_vel.x, proj_dest.y - offset_vel.y);
+          toDest /= ${$99dde75c5cb671d5$var$destIntensity};
+          new_vel.x = (new_vel.x + toDest.x * clamp(dt,0.0,2.0)) * ${$99dde75c5cb671d5$var$destDrag};
+          new_vel.y = (new_vel.y + toDest.y * clamp(dt,0.0,2.0)) * ${$99dde75c5cb671d5$var$destDrag};
+
+          vec4 to_color = vec4(dest_color - color) / 10.0;
+          new_color = vec4(new_color + to_color);
+
+          float to_rad = (group_rad - new_rad) / 10.0;
+          new_rad = new_rad + to_rad;
+          
+          //moving destination
+        }
+        else if(action == 1) {
+          new_pos.x = proj_dest.x;
+          new_pos.y = proj_dest.y;
+        }else if(action == 2){
+          new_pos.x = proj_dest.x;
+          new_pos.y = proj_dest.y;
+          new_rad = group_rad;
+        } else if(action == 3){
+          new_rad = group_rad;
+        }
+      }
+    } else {
+      new_pos.y = new_pos.y + scroll.y * radius;
+      //particles without a group ease back to their base color
+      new_color = new_color + (dest_color - new_color) / 30.0;
+    }
+// ---------------------- LIFETIME ----------------------
+    if(new_lifetime > 0.999){
+      new_lifetime = new_lifetime - 1.0;
+    } else if(new_lifetime > -0.999){
+      new_lifetime = 0.0;
+      if(new_rad > 0.0){
+        new_rad -= 1.0;
+      } else {
+        new_rad = 0.0;
+      }
+    }
+    // if(new_lifetime > -0.999 && new_lifetime < 0.99999 && new_rad > -0.999 && new_rad < 0.22222){}
+//---------------- CLIP SPACE ----------------
+    vec2 zeroToOne = vec2(new_pos.x / u_resolution.x, new_pos.y / u_resolution.y);
+    vec2 zeroToTwo = zeroToOne * 2.0;
+    vec2 clipSpace = vec2(zeroToTwo.x - 1.0, zeroToTwo.y - 1.0);
+
+// --------------- OUTPUTS ---------------
+    gl_Position = vec4(clipSpace*vec2(1,-1), 0, 1) + vec4(vert_pos.x,vert_pos.y,0,0);
+    v_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
+    float softness = u_softness;
+    if(dest.z >= 0.0){
+      float g_soft = group_softness[int(dest.z)];
+      if(g_soft >= 0.0) softness = g_soft;
+    }
+    v_softness = softness;
+    //make sure to not return a negative here or else it breaks on some devices
+    gl_PointSize = max(new_rad,0.0) * dpi;
+
+    //Transform feedbacks
+    v_offset_vel = vec4(new_pos.x + new_vel.x * dt,new_pos.y + new_vel.y * dt,new_vel.x,new_vel.y);
+    v_p_color = vec4(new_color.x,new_color.y,new_color.z,new_color.w);
+    v_radius = new_rad;
+    v_lifetime = new_lifetime;
+
+  }
+    `;
+};
+
+
+const $dac313f5efd752a9$export$ec5db564352962b = (gl, buffers, data, VAO, nameExtension)=>{
+    let vertexAttribArray = 0;
+    //create buffer function
+    const createBuffer = (name, numComponents, drawType, divisor)=>{
+        //create and bind the buffer with it's data and attribs
+        //TODO make sure we can create the buffer when a vbo is bound.
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data[name].data, drawType);
+        gl.vertexAttribPointer(vertexAttribArray, numComponents, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(vertexAttribArray);
+        //enable a divisor for instanced geometry
+        if (divisor) gl.vertexAttribDivisor(vertexAttribArray, divisor);
+        if (buffer) {
+            buffers[name + nameExtension] = {
+                buffer: buffer,
+                numComponents: numComponents,
+                attribLoc: vertexAttribArray,
+                divisor: divisor,
+                drawType: drawType,
+                type: "Float32Array",
+                associatedProgram: "particles",
+                associatedVAO: VAO.name
+            };
+            //add the buffer into the current vao
+            VAO.buffers.push(name + nameExtension);
+        }
+        vertexAttribArray++;
+    };
+    //create the buffers
+    createBuffer("verts", 2, gl.STATIC_DRAW);
+    createBuffer("offset_vels", 4, gl.DYNAMIC_COPY, 1);
+    createBuffer("dest", 3, gl.DYNAMIC_COPY, 1);
+    createBuffer("color", 4, gl.DYNAMIC_COPY, 1);
+    createBuffer("dest_color", 4, gl.DYNAMIC_COPY, 1);
+    createBuffer("radius", 1, gl.DYNAMIC_COPY, 1);
+    createBuffer("lifetime", 1, gl.DYNAMIC_COPY, 1);
+    //unbind the buffers
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+};
+
+
+
+const $3adc5cdc6f1b732b$export$719578037a5e3556 = (width, height, options)=>{
+    const data = {};
+    $3adc5cdc6f1b732b$var$createVertexData(data);
+    $3adc5cdc6f1b732b$var$createOffsetVelocities(data, width, height, options.particleCount);
+    $3adc5cdc6f1b732b$var$createDestData(data, options.particleCount);
+    $3adc5cdc6f1b732b$var$createColorDataWDest(data, options);
+    $3adc5cdc6f1b732b$var$createRadiusData(data, options.particleCount);
+    $3adc5cdc6f1b732b$var$createLifetimeData(data, options.particleCount);
+    return data;
+};
+const $3adc5cdc6f1b732b$var$createVertexData = (dataObj)=>{
+    const verts = new Float32Array([
+        0,
+        -0.01
+    ]);
+    //dividing by 2 because that's the kind of vec it is a vec2
+    dataObj["verts"] = {
+        instances: verts.length / 2,
+        data: verts
+    };
+};
+const $3adc5cdc6f1b732b$var$createDestData = (dataObj, instances)=>{
+    const dest = new Float32Array(3 * instances);
+    for(let i = 0; i < instances * 3; i += 3){
+        dest[i] = 0;
+        dest[i + 1] = 0;
+        dest[i + 2] = -1; //the third index defines what group the particle belongs to
+    }
+    dataObj.dest = {
+        instances: instances,
+        data: dest
+    };
+};
+const $3adc5cdc6f1b732b$var$createColorDataWDest = (dataObj, options)=>{
+    const instances = options.particleCount;
+    //every particle starts at, and rests at, its base color
+    const base = (0, $f4aa26b1343435f7$export$a8ca3a1c9c961581)(instances, options);
+    (0, $f4aa26b1343435f7$export$6455c5aaf1d731c3).base = base;
+    dataObj.color = {
+        instances: instances,
+        data: new Float32Array(base)
+    };
+    dataObj.dest_color = {
+        instances: instances,
+        data: new Float32Array(base)
+    };
+};
+const $3adc5cdc6f1b732b$var$createRadiusData = (data, instances)=>{
+    const radius = new Float32Array(instances);
+    for(let i = 0; i < instances; i++)radius[i] = i / 4 < 1000 ? Math.random() * 2 + 1 : 0; //radius
+    data.radius = {
+        instances: instances,
+        data: radius
+    };
+};
+const $3adc5cdc6f1b732b$var$createLifetimeData = (data, instances)=>{
+    const lifetime = new Float32Array(instances);
+    for(let i = 0; i < instances; i++)lifetime[i] = -1; //lifetime
+    data.lifetime = {
+        instances: instances,
+        data: lifetime
+    };
+};
+const $3adc5cdc6f1b732b$var$createOffsetVelocities = (dataObj, width, height, instances)=>{
+    //technically we don't need to initialize these arrays... but we will for now
+    const offset_vels = new Float32Array(4 * instances);
+    for(let i = 0; i < instances * 4; i += 4){
+        const option = Math.round(Math.random() * 3);
+        offset_vels[i] = Math.random() * width; //x-offset
+        offset_vels[i + 1] = Math.random() * height; //y-offset
+        offset_vels[i + 2] = Math.random() * 0.2 - 0.1;
+        offset_vels[i + 3] = Math.random() * 0.2 - 0.1;
+    // offset_vels[i] = 0; //x-offset
+    // offset_vels[i + 1] = 0; //y-offset
+    // offset_vels[i + 2] = 0;
+    // offset_vels[i + 3] = 0;
+    // if (option === 0) offset_vels[i] = Math.random() * width;
+    // if (option === 1) {
+    //   offset_vels[i] = width;
+    //   offset_vels[i + 1] = Math.random() * height;
+    // }
+    // if (option === 2) offset_vels[i + 1] = Math.random() * height;
+    // if (option === 3) {
+    //   offset_vels[i] = Math.random() * width;
+    //   offset_vels[i + 1] = height;
+    // }
+    }
+    dataObj.offset_vels = {
+        instances: instances,
+        data: offset_vels
+    };
+};
+
+
+const $de131427e7eab385$export$327d24a04cd0dc17 = (gl, vShader, fShader, transformVaryings)=>{
+    const program = gl.createProgram();
+    if (program) {
+        gl.attachShader(program, vShader);
+        gl.attachShader(program, fShader);
+        if (transformVaryings) gl.transformFeedbackVaryings(program, transformVaryings, gl.SEPARATE_ATTRIBS);
+        gl.linkProgram(program);
+        const success = gl.getProgramParameter(program, gl.LINK_STATUS);
+        if (success) return program;
+    }
+    if (program) console.warn("[particles] program link failed:", gl.getProgramInfoLog(program));
+    gl.deleteProgram(program);
+    return null;
+};
+
+
+const $dcb3bf2d2892ee26$export$1750aa77609e1fb = (gl, type, source)=>{
+    const shader = gl.createShader(type);
+    if (shader) {
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        const success = gl.getShaderParameter(shader, gl.COMPILE_STATUS);
+        if (success) return shader;
+    }
+    if (shader) console.warn("[particles] shader compile failed:", gl.getShaderInfoLog(shader));
+    gl.deleteShader(shader);
+    return null;
+};
+
+
+const $88cbfcbbe0092e2b$export$6435946297662bf9 = (gl, tfbs, buffers, vao, nameExtension)=>{
+    const tfb = gl.createTransformFeedback();
+    let tfbPointer = 0;
+    const addBufferToTFB = (name)=>{
+        gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, tfbPointer, buffers[name].buffer);
+        tfbPointer++;
+    };
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfb);
+    addBufferToTFB("offset_vels" + nameExtension);
+    addBufferToTFB("color" + nameExtension);
+    addBufferToTFB("radius" + nameExtension);
+    addBufferToTFB("lifetime" + nameExtension);
+    if (tfb) {
+        tfbs["tfb" + nameExtension] = {
+            tfb: tfb,
+            associatedProgram: "particles",
+            associatedVAO: vao.name
+        };
+        vao.tfbs.push("tfb" + nameExtension);
+    }
+};
+
+
+const $a311ba6c7cd7715b$export$15b5ce5fc6765dda = (gl, program, options)=>{
+    const uniforms = {};
+    const addUniform = (name, type, initialData)=>{
+        const uniformLoc = gl.getUniformLocation(program, name);
+        if (uniformLoc) uniforms[name] = {
+            loc: uniformLoc,
+            type: type,
+            associatedProgram: "particles"
+        };
+        else console.error(`Could not find uniform location for ${name}`, uniformLoc);
+    };
+    //--------- find uniform locations ------------
+    addUniform("mpc", "4f");
+    addUniform("md", "4f");
+    addUniform("md2", "4f");
+    addUniform("additional_opts", "4f");
+    addUniform("scroll", "2f");
+    addUniform("interaction_props", "4f");
+    addUniform("u_resolution", "2f");
+    addUniform("dt", "f");
+    addUniform("u_matrices", "1fv");
+    addUniform("group_actions", "1iv");
+    addUniform("group_rads", "1fv");
+    addUniform("group_softness", "1fv");
+    addUniform("u_time", "1f");
+    addUniform("dpi", "1f");
+    addUniform("u_softness", "1f");
+    return uniforms;
+};
+
+
+const $a8968bfef4c2ee9c$export$4494167e2ac2e123 = (gl, vaos, name, bind = true)=>{
+    const vao = gl.createVertexArray();
+    if (vao) vaos[name] = {
+        vao: vao,
+        associatedProgram: "particles",
+        tfbs: [],
+        buffers: [],
+        name: name
+    };
+    if (bind) gl.bindVertexArray(vao);
+};
+
+
+const $8c1f25d3c9c75a43$export$7be957360bb71a13 = (gl, options, width, height)=>{
+    //initialize the shaders
+    const vs = (0, $99dde75c5cb671d5$export$e053446e67b15e98)(options);
+    const vShader = (0, $dcb3bf2d2892ee26$export$1750aa77609e1fb)(gl, gl.VERTEX_SHADER, vs);
+    const fs = (0, $15e8ca4a30af05be$export$6a8b948c2f92957b)(options);
+    const fShader = (0, $dcb3bf2d2892ee26$export$1750aa77609e1fb)(gl, gl.FRAGMENT_SHADER, fs);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (vShader && fShader) {
+        //initialize the program with the shaders
+        const program = (0, $de131427e7eab385$export$327d24a04cd0dc17)(gl, vShader, fShader, [
+            "v_offset_vel",
+            "v_p_color",
+            "v_radius",
+            "v_lifetime"
+        ]);
+        if (program) {
+            const vaos = {};
+            const buffers = {};
+            const tfbs = {};
+            const data = (0, $3adc5cdc6f1b732b$export$719578037a5e3556)(width, height, options);
+            for(let i = 0; i < 2; i++){
+                //create vao
+                (0, $a8968bfef4c2ee9c$export$4494167e2ac2e123)(gl, vaos, `vao${i}`);
+                (0, $dac313f5efd752a9$export$ec5db564352962b)(gl, buffers, data, vaos[`vao${i}`], `${i}`);
+                (0, $88cbfcbbe0092e2b$export$6435946297662bf9)(gl, tfbs, buffers, vaos[`vao${i}`], `${i}`);
+                //unbind the vertex array object
+                gl.bindVertexArray(null);
+            }
+            const uniforms = (0, $a311ba6c7cd7715b$export$15b5ce5fc6765dda)(gl, program, options);
+            const programs = {
+                particles: {
+                    program: program
+                }
+            };
+            //test for updating some buffer data
+            gl.useProgram(program);
+            const deps = {
+                programs: programs,
+                buffers: buffers,
+                vaos: vaos,
+                tfbs: tfbs,
+                data: data,
+                uniforms: uniforms,
+                currentVAO: 0,
+                lastRenderTime: performance.now()
+            };
+            return deps;
+        }
+    }
+    //setup failed, free what was created
+    if (vShader) gl.deleteShader(vShader);
+    if (fShader) gl.deleteShader(fShader);
+    return null;
+};
+
+
+
+const $1a3f64eea7bb2c5b$export$b2ea4c4663464735 = {
+    x: 0,
+    y: 0,
+    lastX: 0,
+    lastY: 0,
+    dx: 0,
+    dy: 0,
+    magSqr: 0,
+    mag: 0,
+    nDx: 0,
+    nDy: 0,
+    scrollDX: 0,
+    scrollDY: 0,
+    scrollPosY: 0,
+    leftMouseDown: false,
+    leftClick: false,
+    rightMouseDown: false,
+    rightClick: false,
+    lastRecordedTime: new Date(),
+    tx: 0,
+    ty: 0
 };
 
 
@@ -2016,7 +2378,13 @@ const $e3f8043cccf22f71$var$handleTouchMove = (e)=>{
     //could do something with multiple touches, like disable scroll if only one tap so the user can interact
     $e3f8043cccf22f71$export$200c484eadc8a1a7(e.touches[0].clientX, e.touches[0].clientY);
 };
+const $e3f8043cccf22f71$export$6d7c96dafaeef43c = ()=>({
+        ...(0, $1a3f64eea7bb2c5b$export$b2ea4c4663464735),
+        lastRecordedTime: new Date()
+    });
 const $e3f8043cccf22f71$export$3f231b944b3a8628 = ()=>{
+    particles.mouse = $e3f8043cccf22f71$export$6d7c96dafaeef43c();
+    particles.mouse.scrollPosY = window.scrollY;
     window.addEventListener("scroll", $e3f8043cccf22f71$var$handleScrolling);
     document.addEventListener("mousemove", $e3f8043cccf22f71$var$handleMouseMove);
     document.addEventListener("mousedown", $e3f8043cccf22f71$var$handleMouseDown);
@@ -2024,6 +2392,7 @@ const $e3f8043cccf22f71$export$3f231b944b3a8628 = ()=>{
     document.addEventListener("touchmove", $e3f8043cccf22f71$var$handleTouchMove);
 };
 const $e3f8043cccf22f71$export$f41068b587f3c406 = ()=>{
+    if (typeof document === "undefined") return;
     document.removeEventListener("mousemove", $e3f8043cccf22f71$var$handleMouseMove);
     document.removeEventListener("mousedown", $e3f8043cccf22f71$var$handleMouseDown);
     document.removeEventListener("mouseup", $e3f8043cccf22f71$var$handleMouseUp);
@@ -2032,140 +2401,160 @@ const $e3f8043cccf22f71$export$f41068b587f3c406 = ()=>{
 };
 
 
+
+
+const $6b4cd17f9dd203c8$var$hasDOM = ()=>typeof window !== "undefined" && typeof document !== "undefined";
+let $6b4cd17f9dd203c8$var$supportedCache;
+const $6b4cd17f9dd203c8$export$48c17662a6902497 = ()=>{
+    if (!$6b4cd17f9dd203c8$var$hasDOM()) return false;
+    if ($6b4cd17f9dd203c8$var$supportedCache !== undefined) return $6b4cd17f9dd203c8$var$supportedCache;
+    let supported = false;
+    try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl2");
+        if (gl) {
+            supported = typeof gl.createTransformFeedback === "function" && typeof gl.createVertexArray === "function";
+            // release the throwaway context right away (browsers cap live contexts)
+            gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+        canvas.width = 0;
+        canvas.height = 0;
+    } catch  {
+        supported = false;
+    }
+    // only cache success: a failure can be transient (e.g. too many live contexts)
+    if (supported) $6b4cd17f9dd203c8$var$supportedCache = true;
+    return supported;
+};
+const $6b4cd17f9dd203c8$export$d850f7020e130111 = ()=>{
+    (0, $22d6767a383fe0d9$export$ec99c0ef4978dccb)();
+    particles.enabled = false;
+    particles.ready = false;
+    particles.glReady = false;
+    (0, $e3f8043cccf22f71$export$f41068b587f3c406)();
+    (0, $cc24cbbbc91d1555$export$8b60ad1407aa78d4)();
+    const gl = particles.gl;
+    if (gl) {
+        if (particles.glDeps) (0, $88bff86d8d358884$export$4436b5a83ca0ea9a)(gl, particles.glDeps);
+        // free the context now instead of waiting for garbage collection
+        if (!gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    particles.glCE?.remove();
+    particles.readerCE?.remove();
+    if ((0, $dded3f9244f2489e$export$874fd8712028ad21).cursorOverClickable && typeof document !== "undefined") document.body.style.cursor = "";
+    particles.gl = null;
+    particles.glDeps = null;
+    particles.glCE = null;
+    particles.readerCE = null;
+    particles.ctx = null;
+    particles.readerSize = {
+        width: 0,
+        height: 0
+    };
+    particles.pGroups = {};
+    particles.mouse = (0, $e3f8043cccf22f71$export$6d7c96dafaeef43c)();
+    particles.options = {
+        ...(0, $66e1e1235678bf33$export$93ca5d3f8675ae4c)
+    };
+    particles.fps = 0;
+    (0, $f4aa26b1343435f7$export$6455c5aaf1d731c3).base = null;
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).container = null;
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).cursorOverClickable = false;
+    (0, $dded3f9244f2489e$export$75792103f5539cc3)(true);
+    (0, $d7134a20e23d11a0$export$140d7860bc6d1e6e)("destroyed");
+};
+const $6b4cd17f9dd203c8$var$fail = (message)=>{
+    (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)(message);
+    $6b4cd17f9dd203c8$export$d850f7020e130111();
+    return false;
+};
 const $6b4cd17f9dd203c8$export$dfb9fdde960d9663 = (particleContainer, iOptions)=>{
+    if (!$6b4cd17f9dd203c8$var$hasDOM()) {
+        (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)("init called outside the browser, skipping.");
+        return false;
+    }
+    // re-init: start from a clean slate (keeps a start() requested before init)
+    const startRequested = particles.enabled && !particles.ready;
+    if (particles.ready || particles.glCE || particles.readerCE) $6b4cd17f9dd203c8$export$d850f7020e130111();
+    const pCElem = document.getElementById(particleContainer);
+    if (pCElem === null) {
+        (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)(`The particle container element with id: ${particleContainer} was not found.`);
+        particles.enabled = false;
+        return false;
+    }
+    if (!$6b4cd17f9dd203c8$export$48c17662a6902497()) {
+        (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)("WebGL2 is not supported in this browser.");
+        particles.enabled = false;
+        return false;
+    }
     particles.options = {
         ...particles.options,
         ...iOptions
     };
-    //particle renderer
-    const pCElem = document.getElementById(particleContainer);
-    if (pCElem === null) throw new Error(`The particle container element with id: ${particleContainer} was not found.`);
-    if (particleContainer === null) throw new Error(`The particle container element with id: ${particleContainer} was not found.`);
+    particles.dpi = (0, $ad628ca9a9afbe2a$export$202e8c78cd3591a5)();
+    particles.lastDPIUpdate = Date.now();
+    (0, $dded3f9244f2489e$export$874fd8712028ad21).container = pCElem;
+    //particle renderer. contain:size stops the canvas's own pixel size from
+    //feeding back into the container size, so it always fills the container.
     const pCanvas = document.createElement("canvas");
+    pCanvas.style.display = "block";
     pCanvas.style.width = "100%";
     pCanvas.style.height = "100%";
+    pCanvas.style.contain = "size";
     pCElem.appendChild(pCanvas);
+    //hidden canvas used to read text and images into points
     const rCanvas = document.createElement("canvas");
     rCanvas.style.width = "0px";
     rCanvas.style.height = "0px";
+    rCanvas.style.display = "block";
     pCElem.appendChild(rCanvas);
+    particles.glCE = pCanvas;
+    particles.readerCE = rCanvas;
     const gl = (0, $3a3990dbd643726f$export$d7038d569a79a421)(pCanvas);
-    if (gl) {
-        particles.gl = gl;
-        particles.glCE = pCanvas;
-        //TODO make it so it doesn't adjust according to the window size, but accordingly to the parent element size
-        const parentElement = particles.glCE.parentElement;
-        particles.glSize.width = window.innerWidth;
-        particles.glSize.height = window.innerHeight;
-        if (parentElement) {
-            particles.glSize.width = parentElement.clientWidth;
-            particles.glSize.height = parentElement.clientHeight;
-        }
-        const w = particles.glSize.width;
-        const h = particles.glSize.height;
-        //adjust the canvas element with the dpi of the device or current dpi set by the user
-        const cW = w * particles.dpi;
-        const cH = h * particles.dpi;
-        particles.glCE.width = cW;
-        particles.glCE.height = cH;
-        particles.gl.viewport(0, 0, cW, cH);
-        const deps = (0, $8c1f25d3c9c75a43$export$7be957360bb71a13)(gl, particles.options, cW, cH);
-        if (deps) {
-            particles.glDeps = deps;
-            particles.glReady = true;
-        } else throw new Error("GLDeps was not able to be created.");
-    } else throw new Error("WebGL2RenderingContext was not able to be created from the particleCanvasId provided.");
+    if (!gl) return $6b4cd17f9dd203c8$var$fail("A WebGL2 context could not be created for the particle canvas.");
+    particles.gl = gl;
+    //measure the container, falling back to the window size
+    particles.glSize = {
+        width: pCanvas.clientWidth || pCElem.clientWidth || window.innerWidth,
+        height: pCanvas.clientHeight || pCElem.clientHeight || window.innerHeight
+    };
+    if (!pCanvas.clientWidth || !pCanvas.clientHeight) (0, $d7134a20e23d11a0$export$c106dd0671a0fc2d)(`The particle container #${particleContainer} has no width or height, the particles will not be visible until it has a size (e.g. height: 100vh).`);
+    const cW = Math.max(1, Math.round(particles.glSize.width * particles.dpi));
+    const cH = Math.max(1, Math.round(particles.glSize.height * particles.dpi));
+    pCanvas.width = cW;
+    pCanvas.height = cH;
+    gl.viewport(0, 0, cW, cH);
+    let deps;
+    try {
+        deps = (0, $8c1f25d3c9c75a43$export$7be957360bb71a13)(gl, particles.options, cW, cH);
+    } catch (e) {
+        return $6b4cd17f9dd203c8$var$fail(`WebGL setup failed: ${e}`);
+    }
+    if (!deps) return $6b4cd17f9dd203c8$var$fail("The WebGL program/buffers could not be created.");
+    particles.glDeps = deps;
+    particles.glReady = true;
     //initialize the canvas reader
-    const result = (0, $2d506a1eb9693f16$export$80c6a6d5389972de)(rCanvas);
-    const result2 = (0, $126fd708e5e23de5$export$98a5a3f45f7b7cf2)();
+    (0, $2d506a1eb9693f16$export$80c6a6d5389972de)(rCanvas);
+    (0, $126fd708e5e23de5$export$98a5a3f45f7b7cf2)();
     (0, $ad628ca9a9afbe2a$export$ae13f218d77f4aa5)();
     (0, $e3f8043cccf22f71$export$3f231b944b3a8628)();
-    (0, $cc24cbbbc91d1555$export$67fe4b7c347780bf)();
+    (0, $cc24cbbbc91d1555$export$67fe4b7c347780bf)(pCElem);
     particles.loop = (0, $22d6767a383fe0d9$export$f9ef67375ddc185);
-    //TODO add the event listeners for all the needed events, such as window resizing, unmounting, mouse, etc.
-    window.addEventListener("beforeunload", ()=>{
-        // Clean up the WebGL instance here
-        // For example, you can call a cleanup function or reset any resources used by WebGL
-        console.log("cleaning");
-        cancelAnimationFrame(particles.animFrameCBNum);
-        (0, $e3f8043cccf22f71$export$f41068b587f3c406)();
-        if (particles.gl && particles.glDeps) (0, $88bff86d8d358884$export$4436b5a83ca0ea9a)(particles.gl, particles.glDeps);
-        (0, $cc24cbbbc91d1555$export$8b60ad1407aa78d4)();
-    });
+    (0, $ad628ca9a9afbe2a$export$3ff55ebb1fcf3dcd)();
     particles.ready = true;
+    (0, $d7134a20e23d11a0$export$140d7860bc6d1e6e)("initialized", particleContainer);
+    if (startRequested) {
+        particles.enabled = true;
+        deps.lastRenderTime = performance.now();
+        (0, $22d6767a383fe0d9$export$19cbaff31b61951e)();
+    }
     return true;
 };
 
 
-const $66e1e1235678bf33$export$f3b5caa4a00c3279 = 50;
-const $66e1e1235678bf33$export$51605c39c230c251 = 50000;
-const $66e1e1235678bf33$export$503ac9bfa7c5b1a5 = 500;
-const $66e1e1235678bf33$export$74c9c08f3b99908b = 0.5;
-const $66e1e1235678bf33$export$7d7bb43632a67c08 = false;
-const $66e1e1235678bf33$export$51efc29cf0e38b8e = true;
-const $66e1e1235678bf33$export$487aef396aa81c49 = 10000;
-const $66e1e1235678bf33$export$5cb3add2e48bc41c = 10;
-const $66e1e1235678bf33$export$9d590174a2f0e0cc = "drag";
-const $66e1e1235678bf33$export$e60d2b4fcd97fa8f = "orbit";
-const $66e1e1235678bf33$export$7d2d298d1912af8d = 10000;
-const $66e1e1235678bf33$export$e1b79dea9cd2cacf = 0.003;
-const $66e1e1235678bf33$export$5f1debfa778f9e72 = "teleport";
-const $66e1e1235678bf33$export$f5a0f96f49718453 = 0.8;
-const $66e1e1235678bf33$export$ce10ae0621aa613f = true;
-const $66e1e1235678bf33$export$22786881a418d7e5 = "scrollY";
-const $66e1e1235678bf33$export$6ea01257f58c7a8a = 10;
-const $66e1e1235678bf33$export$9b952a292e69455b = 10;
-const $66e1e1235678bf33$export$93ca5d3f8675ae4c = {
-    resolutionPercent: $66e1e1235678bf33$export$f3b5caa4a00c3279,
-    particleCount: $66e1e1235678bf33$export$51605c39c230c251,
-    backgroundParticleCount: $66e1e1235678bf33$export$503ac9bfa7c5b1a5,
-    mapParticlesToClosestPoint: $66e1e1235678bf33$export$7d7bb43632a67c08,
-    prtclDstRng: $66e1e1235678bf33$export$74c9c08f3b99908b,
-    usePreciseMouseDetection: $66e1e1235678bf33$export$51efc29cf0e38b8e,
-    mouseInteractionFieldDistance: $66e1e1235678bf33$export$487aef396aa81c49,
-    mouseInteractionFieldIntensity: $66e1e1235678bf33$export$5cb3add2e48bc41c,
-    edgeInteractionType: $66e1e1235678bf33$export$5f1debfa778f9e72,
-    mouseInteractionType: $66e1e1235678bf33$export$9d590174a2f0e0cc,
-    mouseClickInteractionFieldDistance: $66e1e1235678bf33$export$7d2d298d1912af8d,
-    mouseClickInteractionFieldIntensity: $66e1e1235678bf33$export$e1b79dea9cd2cacf,
-    mouseClickInteractionType: $66e1e1235678bf33$export$e60d2b4fcd97fa8f,
-    edgeRestitution: $66e1e1235678bf33$export$f5a0f96f49718453,
-    useParticleQueue: $66e1e1235678bf33$export$ce10ae0621aa613f,
-    particleScrollType: $66e1e1235678bf33$export$22786881a418d7e5,
-    lifetimeOffsetRng: $66e1e1235678bf33$export$6ea01257f58c7a8a,
-    maxGroups: $66e1e1235678bf33$export$9b952a292e69455b
-};
-
-
-const $1a3f64eea7bb2c5b$export$b2ea4c4663464735 = {
-    x: 0,
-    y: 0,
-    lastX: 0,
-    lastY: 0,
-    dx: 0,
-    dy: 0,
-    magSqr: 0,
-    mag: 0,
-    nDx: 0,
-    nDy: 0,
-    scrollDX: 0,
-    scrollDY: 0,
-    scrollPosY: 0,
-    leftMouseDown: false,
-    leftClick: false,
-    rightMouseDown: false,
-    rightClick: false,
-    lastRecordedTime: new Date(),
-    tx: 0,
-    ty: 0
-};
 
 
 
-const $e46768ae1e3d21d7$export$42369a38bcfedcf5 = ()=>{
-    particles.enabled = true;
-    (0, $22d6767a383fe0d9$export$f9ef67375ddc185)();
-};
 
 
 async function $82c3195d5bfb8829$export$7c2bbd6fc40874b4(url, unique) {
@@ -2181,10 +2570,11 @@ async function $82c3195d5bfb8829$export$7c2bbd6fc40874b4(url, unique) {
 }
 
 
-const $8fa633690b3b130a$var$hasWindow = typeof window !== "undefined";
-// Only create the controller once, even if the script tag build and the
-// package are both loaded on the same page.
-if (!globalThis.particles) globalThis.particles = {
+
+
+// Nothing here touches window/document, so importing during SSR is safe. Sizes
+// and the dpi are measured in init.
+const $8fa633690b3b130a$var$controller = {
     deleteAllGroups: (useGroupLifetime)=>console.error("Particles not initialized"),
     setGroupLifetime: (groupIds, lifetime, offset)=>console.error("Particles not initialized"),
     addFromPoints: (points, gInput)=>console.error("Particles not initialized"),
@@ -2193,17 +2583,24 @@ if (!globalThis.particles) globalThis.particles = {
     disableGroups: (groupIds)=>console.error("Particles not initialized"),
     groupAction: (action, group)=>console.error("Particles not initialized"),
     init: (0, $6b4cd17f9dd203c8$export$dfb9fdde960d9663),
-    start: (0, $e46768ae1e3d21d7$export$42369a38bcfedcf5),
+    start: (0, $22d6767a383fe0d9$export$42369a38bcfedcf5),
+    stop: (0, $22d6767a383fe0d9$export$b8807798937ecb34),
+    destroy: (0, $6b4cd17f9dd203c8$export$d850f7020e130111),
+    isSupported: (0, $6b4cd17f9dd203c8$export$48c17662a6902497),
+    setDpi: (0, $ad628ca9a9afbe2a$export$e1a1c2e8c85a85a1),
+    setParticleColor: (0, $f4aa26b1343435f7$export$a84195d18e286453),
     loadImageURL: (0, $82c3195d5bfb8829$export$7c2bbd6fc40874b4),
     loop: ()=>console.error("Particles not initialized"),
+    animFrameCBNum: 0,
     enabled: false,
     ready: false,
     gl: null,
     glCE: null,
+    glDeps: null,
     glReady: false,
     glSize: {
-        width: $8fa633690b3b130a$var$hasWindow ? window.innerWidth : 0,
-        height: $8fa633690b3b130a$var$hasWindow ? window.innerHeight : 0
+        width: 0,
+        height: 0
     },
     readerCE: null,
     ctx: null,
@@ -2212,11 +2609,24 @@ if (!globalThis.particles) globalThis.particles = {
         height: 0
     },
     pGroups: {},
-    options: (0, $66e1e1235678bf33$export$93ca5d3f8675ae4c),
-    mouse: (0, $1a3f64eea7bb2c5b$export$b2ea4c4663464735),
-    dpi: $8fa633690b3b130a$var$hasWindow && window.innerWidth < 1000 ? window.devicePixelRatio || 1 : 1,
-    lastDPIUpdate: new Date().getTime()
+    options: {
+        ...(0, $66e1e1235678bf33$export$93ca5d3f8675ae4c)
+    },
+    mouse: {
+        ...(0, $1a3f64eea7bb2c5b$export$b2ea4c4663464735)
+    },
+    dpi: 1,
+    fps: 0,
+    lastDPIUpdate: Date.now()
 };
+// Only create the controller once, even if the script tag build and the
+// package are both loaded on the same page. If an older build created it,
+// add the methods it is missing.
+if (!globalThis.particles) globalThis.particles = $8fa633690b3b130a$var$controller;
+else {
+    const existing = globalThis.particles;
+    for (const [key, value] of Object.entries($8fa633690b3b130a$var$controller))if (!(key in existing)) existing[key] = value;
+}
 const $8fa633690b3b130a$export$2096b54ada1e6fa4 = globalThis.particles;
 var $8fa633690b3b130a$export$2e2bcd8739ae039 = $8fa633690b3b130a$export$2096b54ada1e6fa4;
 

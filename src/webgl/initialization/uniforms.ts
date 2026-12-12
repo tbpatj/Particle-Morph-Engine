@@ -33,7 +33,9 @@ export const initUniforms = (
   addUniform("u_matrices", "1fv");
   addUniform("group_actions", "1iv");
   addUniform("group_rads", "1fv");
+  addUniform("group_softness", "1fv");
   addUniform("u_time", "1f");
   addUniform("dpi", "1f");
+  addUniform("u_softness", "1f");
   return uniforms;
 };

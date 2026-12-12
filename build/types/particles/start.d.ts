@@ -1,1 +1,1 @@
-export declare const startLoop: () => void;
+export { startLoop, stopLoop } from "./loop";

@@ -1,4 +1,4 @@
-import { MouseCursor } from "../../types/mouse";
+import { MouseCursor, initialMouseCursorObject } from "../../types/mouse";
 
 export const updateCursorPos = (x: number, y: number) => {
   let dx = 0;
@@ -82,7 +82,16 @@ const handleTouchMove = (e: any) => {
   updateCursorPos(e.touches[0].clientX, e.touches[0].clientY);
 };
 
+/** a fresh mouse object (never share the initial object, it gets mutated) */
+export const createMouse = () =>
+  ({
+    ...initialMouseCursorObject,
+    lastRecordedTime: new Date(),
+  } as MouseCursor);
+
 export const initMouse = () => {
+  particles.mouse = createMouse();
+  particles.mouse.scrollPosY = window.scrollY;
   window.addEventListener("scroll", handleScrolling);
   document.addEventListener("mousemove", handleMouseMove);
   document.addEventListener("mousedown", handleMouseDown);
@@ -91,6 +100,7 @@ export const initMouse = () => {
 };
 
 export const cleanUpMouse = () => {
+  if (typeof document === "undefined") return;
   document.removeEventListener("mousemove", handleMouseMove);
   document.removeEventListener("mousedown", handleMouseDown);
   document.removeEventListener("mouseup", handleMouseUp);
